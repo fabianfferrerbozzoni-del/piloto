@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Screens access data only through the `PilotoRepository` interface (`src/lib/data/repository.ts`) via `usePiloto`/`useWorkspace`; the browser-storage adapter is temporary so a Supabase adapter can replace it without UI changes.
+- Every tenant-owned entity carries `restaurantId`; the backend draft in `docs/supabase/schema.sql` isolates tenants with RLS on `restaurant_id`. Keep types, schema and `ROLE_PERMISSIONS` in sync.
+- Workspace data loads after hydration; data-dependent pages render inside `<WorkspaceGate>` to avoid SSR mismatches.
+- Business rules (table status, overlaps, permissions) live in `src/lib/domain/rules.ts` with tests beside them.
+- UI copy is Spanish; colors come only from tokens in `src/styles.css` (status tokens: free/occupied/reserved/pending/cancelled/done).
