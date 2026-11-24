@@ -8,27 +8,36 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { toast } from "sonner";
 
-import { toISODate } from "@/lib/domain/dates";
-import { normalizePhone } from "@/lib/domain/rules";
+import { todayIn } from "@/lib/domain/dates";
+import { can, normalizePhone, type Permission } from "@/lib/domain/rules";
 import type {
   Customer,
   DiningTable,
-  Employee,
   OpeningDay,
   Reservation,
   Restaurant,
+  Role,
   WorkspaceData,
   Zone,
 } from "@/lib/domain/types";
 
-import { createLocalRepository } from "./local-repository";
 import { newId, type PilotoRepository } from "./repository";
+import { friendlyError } from "./supabase/mappers";
+
+/** Error already shown to the user; callers may ignore it. */
+export class HandledError extends Error {
+  readonly handled = true;
+}
 
 interface PilotoContextValue {
   ready: boolean;
-  /** Local date (yyyy-MM-dd); empty until hydrated on the client. */
+  loadError: string | null;
+  reload: () => void;
+  /** Local date (yyyy-MM-dd) in the restaurant's time zone; empty until loaded. */
   today: string;
+  role: Role;
   data: WorkspaceData | null;
   actions: ReturnType<typeof buildActions>;
 }
@@ -45,168 +54,197 @@ function replaceIn<T extends { id: string }>(list: T[], item: T): T[] {
   return next;
 }
 
+/** Runs a write; on failure shows a friendly toast and rejects with HandledError. */
+async function guarded<T>(fn: () => Promise<T>): Promise<T> {
+  try {
+    return await fn();
+  } catch (e) {
+    if (e instanceof HandledError) throw e;
+    const message = friendlyError(e);
+    toast.error(message);
+    throw new HandledError(message);
+  }
+}
+
 function buildActions(repo: PilotoRepository, set: SetData, get: () => WorkspaceData | null) {
   const stamp = () => new Date().toISOString();
   const rid = () => get()?.restaurant.id ?? "";
 
-  return {
-    async updateRestaurant(patch: Partial<Omit<Restaurant, "id" | "createdAt">>) {
-      const restaurant = await repo.updateRestaurant(patch);
-      set((d) => ({ ...d, restaurant }));
-    },
-    async saveHours(hours: OpeningDay[]) {
-      await repo.saveHours(hours);
-      set((d) => ({ ...d, hours }));
-    },
-    async saveZone(input: Partial<Zone> & Pick<Zone, "name">) {
-      const zones = get()?.zones ?? [];
-      const zone: Zone = {
-        id: input.id ?? newId(),
-        restaurantId: rid(),
-        name: input.name,
-        sortOrder: input.sortOrder ?? zones.length,
-      };
-      await repo.saveZone(zone);
-      set((d) => ({ ...d, zones: replaceIn(d.zones, zone) }));
-      return zone;
-    },
-    async deleteZone(id: string) {
-      await repo.deleteZone(id);
-      set((d) => {
-        const removed = new Set(d.tables.filter((t) => t.zoneId === id).map((t) => t.id));
-        return {
+  const actions = {
+    updateRestaurant: (patch: Partial<Omit<Restaurant, "id" | "createdAt">>) =>
+      guarded(async () => {
+        const restaurant = await repo.updateRestaurant(patch);
+        set((d) => ({ ...d, restaurant }));
+      }),
+    saveHours: (hours: OpeningDay[]) =>
+      guarded(async () => {
+        await repo.saveHours(hours);
+        set((d) => ({ ...d, hours }));
+      }),
+    saveZone: (input: Partial<Zone> & Pick<Zone, "name">) =>
+      guarded(async () => {
+        const zones = get()?.zones ?? [];
+        const zone = await repo.saveZone({
+          id: input.id ?? newId(),
+          restaurantId: rid(),
+          name: input.name,
+          sortOrder: input.sortOrder ?? zones.length,
+        });
+        set((d) => ({ ...d, zones: replaceIn(d.zones, zone) }));
+        return zone;
+      }),
+    deleteZone: (id: string) =>
+      guarded(async () => {
+        await repo.deleteZone(id);
+        set((d) => {
+          const removed = new Set(d.tables.filter((t) => t.zoneId === id).map((t) => t.id));
+          return {
+            ...d,
+            zones: d.zones.filter((z) => z.id !== id),
+            tables: d.tables.filter((t) => t.zoneId !== id),
+            reservations: d.reservations.map((r) =>
+              r.tableId && removed.has(r.tableId) ? { ...r, tableId: null } : r,
+            ),
+          };
+        });
+      }),
+    saveTable: (input: Omit<DiningTable, "id" | "restaurantId"> & { id?: string }) =>
+      guarded(async () => {
+        const table = await repo.saveTable({ ...input, id: input.id ?? newId(), restaurantId: rid() });
+        set((d) => ({ ...d, tables: replaceIn(d.tables, table) }));
+        return table;
+      }),
+    deleteTable: (id: string) =>
+      guarded(async () => {
+        await repo.deleteTable(id);
+        set((d) => ({
           ...d,
-          zones: d.zones.filter((z) => z.id !== id),
-          tables: d.tables.filter((t) => t.zoneId !== id),
-          reservations: d.reservations.map((r) =>
-            r.tableId && removed.has(r.tableId) ? { ...r, tableId: null } : r,
-          ),
-        };
-      });
-    },
-    async saveTable(input: Omit<DiningTable, "id" | "restaurantId"> & { id?: string }) {
-      const table: DiningTable = { ...input, id: input.id ?? newId(), restaurantId: rid() };
-      await repo.saveTable(table);
-      set((d) => ({ ...d, tables: replaceIn(d.tables, table) }));
-      return table;
-    },
-    async deleteTable(id: string) {
-      await repo.deleteTable(id);
-      set((d) => ({
-        ...d,
-        tables: d.tables.filter((t) => t.id !== id),
-        reservations: d.reservations.map((r) => (r.tableId === id ? { ...r, tableId: null } : r)),
-      }));
-    },
-    async saveCustomer(input: Omit<Customer, "id" | "restaurantId" | "createdAt"> & { id?: string }) {
-      const existing = input.id ? get()?.customers.find((c) => c.id === input.id) : undefined;
-      const customer: Customer = {
-        ...input,
-        id: input.id ?? newId(),
-        restaurantId: rid(),
-        createdAt: existing?.createdAt ?? stamp(),
-      };
-      await repo.saveCustomer(customer);
-      set((d) => ({ ...d, customers: replaceIn(d.customers, customer) }));
-      return customer;
-    },
-    async deleteCustomer(id: string) {
-      await repo.deleteCustomer(id);
-      set((d) => ({
-        ...d,
-        customers: d.customers.filter((c) => c.id !== id),
-        reservations: d.reservations.filter((r) => r.customerId !== id),
-      }));
-    },
+          tables: d.tables.filter((t) => t.id !== id),
+          reservations: d.reservations.map((r) => (r.tableId === id ? { ...r, tableId: null } : r)),
+        }));
+      }),
+    saveCustomer: (input: Omit<Customer, "id" | "restaurantId" | "createdAt"> & { id?: string }) =>
+      guarded(async () => {
+        const existing = input.id ? get()?.customers.find((c) => c.id === input.id) : undefined;
+        const customer = await repo.saveCustomer({
+          ...input,
+          id: input.id ?? newId(),
+          restaurantId: rid(),
+          createdAt: existing?.createdAt ?? stamp(),
+        });
+        set((d) => ({ ...d, customers: replaceIn(d.customers, customer) }));
+        return customer;
+      }),
+    deleteCustomer: (id: string) =>
+      guarded(async () => {
+        await repo.deleteCustomer(id);
+        // The database keeps the reservations and clears their customer.
+        set((d) => ({
+          ...d,
+          customers: d.customers.filter((c) => c.id !== id),
+          reservations: d.reservations.map((r) => (r.customerId === id ? { ...r, customerId: "" } : r)),
+        }));
+      }),
     /** Finds a customer by phone, or creates one, and returns its id. */
-    async resolveCustomer(name: string, phone: string, email = "") {
+    resolveCustomer: async (name: string, phone: string, email = "") => {
       const phoneKey = normalizePhone(phone);
       const match = phoneKey
         ? get()?.customers.find((c) => normalizePhone(c.phone) === phoneKey)
         : undefined;
       if (match) {
-        if (name && match.name !== name) {
-          await this.saveCustomer({ ...match, name });
-        }
+        if (name && match.name !== name) await actions.saveCustomer({ ...match, name });
         return match.id;
       }
-      const c = await this.saveCustomer({ name, phone, email, notes: "" });
+      const c = await actions.saveCustomer({ name, phone, email, notes: "" });
       return c.id;
     },
-    async saveReservation(
+    saveReservation: (
       input: Omit<Reservation, "id" | "restaurantId" | "createdAt" | "updatedAt"> & { id?: string },
-    ) {
-      const existing = input.id ? get()?.reservations.find((r) => r.id === input.id) : undefined;
-      const reservation: Reservation = {
-        ...input,
-        id: input.id ?? newId(),
-        restaurantId: rid(),
-        createdAt: existing?.createdAt ?? stamp(),
-        updatedAt: stamp(),
-      };
-      await repo.saveReservation(reservation);
-      set((d) => ({ ...d, reservations: replaceIn(d.reservations, reservation) }));
-      return reservation;
-    },
-    async setReservationStatus(id: string, status: Reservation["status"]) {
-      const r = get()?.reservations.find((x) => x.id === id);
-      if (!r) return;
-      const next = { ...r, status, updatedAt: stamp() };
-      await repo.saveReservation(next);
-      set((d) => ({ ...d, reservations: replaceIn(d.reservations, next) }));
-    },
-    async deleteReservation(id: string) {
-      await repo.deleteReservation(id);
-      set((d) => ({ ...d, reservations: d.reservations.filter((r) => r.id !== id) }));
-    },
-    async saveEmployee(input: Omit<Employee, "id" | "restaurantId" | "createdAt"> & { id?: string }) {
-      const existing = input.id ? get()?.employees.find((e) => e.id === input.id) : undefined;
-      const employee: Employee = {
-        ...input,
-        id: input.id ?? newId(),
-        restaurantId: rid(),
-        createdAt: existing?.createdAt ?? stamp(),
-      };
-      await repo.saveEmployee(employee);
-      set((d) => ({ ...d, employees: replaceIn(d.employees, employee) }));
-      return employee;
-    },
-    async deleteEmployee(id: string) {
-      await repo.deleteEmployee(id);
-      set((d) => ({ ...d, employees: d.employees.filter((e) => e.id !== id) }));
-    },
+    ) =>
+      guarded(async () => {
+        const existing = input.id ? get()?.reservations.find((r) => r.id === input.id) : undefined;
+        const reservation = await repo.saveReservation({
+          ...input,
+          id: input.id ?? newId(),
+          restaurantId: rid(),
+          createdAt: existing?.createdAt ?? stamp(),
+          updatedAt: stamp(),
+        });
+        set((d) => ({ ...d, reservations: replaceIn(d.reservations, reservation) }));
+        return reservation;
+      }),
+    setReservationStatus: (id: string, status: Reservation["status"]) =>
+      guarded(async () => {
+        const r = get()?.reservations.find((x) => x.id === id);
+        if (!r) return;
+        const next = await repo.saveReservation({ ...r, status, updatedAt: stamp() });
+        set((d) => ({ ...d, reservations: replaceIn(d.reservations, next) }));
+      }),
+    deleteReservation: (id: string) =>
+      guarded(async () => {
+        await repo.deleteReservation(id);
+        set((d) => ({ ...d, reservations: d.reservations.filter((r) => r.id !== id) }));
+      }),
+    addMember: (email: string, role: Role) =>
+      guarded(async () => {
+        const team = await repo.addMember(email, role);
+        set((d) => ({ ...d, team }));
+      }),
+    setMemberRole: (memberId: string, role: Role) =>
+      guarded(async () => {
+        const team = await repo.setMemberRole(memberId, role);
+        set((d) => ({ ...d, team }));
+      }),
+    removeMember: (memberId: string) =>
+      guarded(async () => {
+        const team = await repo.removeMember(memberId);
+        set((d) => ({ ...d, team }));
+      }),
   };
+  return actions;
 }
 
 export function PilotoProvider({
   children,
   repository,
+  role,
 }: {
   children: ReactNode;
-  repository?: PilotoRepository;
+  repository: PilotoRepository;
+  role: Role;
 }) {
-  const [repo, setRepo] = useState<PilotoRepository | null>(repository ?? null);
   const [data, setDataState] = useState<WorkspaceData | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const [today, setToday] = useState("");
   const dataRef = useRef<WorkspaceData | null>(null);
 
-  // Browser storage only exists after hydration, so the workspace loads in an effect.
   useEffect(() => {
-    const r = repository ?? createLocalRepository();
-    setRepo(r);
     let cancelled = false;
-    r.load().then((d) => {
-      if (cancelled) return;
-      dataRef.current = d;
-      setDataState(d);
-    });
-    setToday(toISODate(new Date()));
-    const timer = setInterval(() => setToday(toISODate(new Date())), 60_000);
+    setLoadError(null);
+    repository.load().then(
+      (d) => {
+        if (cancelled) return;
+        dataRef.current = d;
+        setDataState(d);
+      },
+      (e: unknown) => {
+        if (!cancelled) setLoadError(friendlyError(e));
+      },
+    );
     return () => {
       cancelled = true;
-      clearInterval(timer);
     };
-  }, [repository]);
+  }, [repository, attempt]);
+
+  const timezone = data?.restaurant.timezone;
+  useEffect(() => {
+    if (!timezone) return;
+    const tick = () => setToday(todayIn(timezone));
+    tick();
+    const timer = setInterval(tick, 60_000);
+    return () => clearInterval(timer);
+  }, [timezone]);
 
   const get = useCallback(() => dataRef.current, []);
   const set = useCallback<SetData>((fn) => {
@@ -215,38 +253,15 @@ export function PilotoProvider({
     setDataState(dataRef.current);
   }, []);
 
-  const actions = useMemo(
-    () => buildActions(repo ?? createNoopRepository(), set, get),
-    [repo, set, get],
-  );
+  const actions = useMemo(() => buildActions(repository, set, get), [repository, set, get]);
+  const reload = useCallback(() => setAttempt((n) => n + 1), []);
 
   const value = useMemo<PilotoContextValue>(
-    () => ({ ready: data !== null && today !== "", today, data, actions }),
-    [data, today, actions],
+    () => ({ ready: data !== null && today !== "", loadError, reload, today, role, data, actions }),
+    [data, loadError, reload, today, role, actions],
   );
 
   return <PilotoContext.Provider value={value}>{children}</PilotoContext.Provider>;
-}
-
-function createNoopRepository(): PilotoRepository {
-  const fail = async (): Promise<never> => {
-    throw new Error("El espacio de trabajo aún no se ha cargado");
-  };
-  return {
-    load: fail,
-    updateRestaurant: fail,
-    saveHours: fail,
-    saveZone: fail,
-    deleteZone: fail,
-    saveTable: fail,
-    deleteTable: fail,
-    saveCustomer: fail,
-    deleteCustomer: fail,
-    saveReservation: fail,
-    deleteReservation: fail,
-    saveEmployee: fail,
-    deleteEmployee: fail,
-  };
 }
 
 export function usePiloto() {
@@ -257,7 +272,12 @@ export function usePiloto() {
 
 /** Non-null workspace data; only call inside a <WorkspaceGate>. */
 export function useWorkspace() {
-  const { data, today, actions } = usePiloto();
+  const { data, today, actions, role } = usePiloto();
   if (!data) throw new Error("useWorkspace called before the workspace loaded");
-  return { ...data, today, actions };
+  return { ...data, today, actions, role };
+}
+
+/** Whether the signed-in member's role allows an action (RLS enforces it server-side too). */
+export function useCan(permission: Permission): boolean {
+  return can(usePiloto().role, permission);
 }

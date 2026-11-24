@@ -36,7 +36,7 @@ interface ReservasSearch {
   fecha?: string;
 }
 
-export const Route = createFileRoute("/reservas")({
+export const Route = createFileRoute("/_authenticated/reservas")({
   validateSearch: (s: Record<string, unknown>): ReservasSearch => {
     const out: ReservasSearch = {};
     if (s["vista"] === "listado" || s["vista"] === "calendario") out.vista = s["vista"];

@@ -12,7 +12,7 @@ import { initials } from "@/lib/data/selectors";
 import { formatShortDate } from "@/lib/domain/dates";
 import { normalizePhone } from "@/lib/domain/rules";
 
-export const Route = createFileRoute("/clientes/")({
+export const Route = createFileRoute("/_authenticated/clientes/")({
   head: () => ({
     meta: [
       { title: "Clientes — Piloto" },

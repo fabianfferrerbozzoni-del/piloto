@@ -18,7 +18,7 @@ import { getTableStatus } from "@/lib/domain/rules";
 import type { Reservation, TableStatus } from "@/lib/domain/types";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/mesas")({
+export const Route = createFileRoute("/_authenticated/mesas")({
   head: () => ({
     meta: [
       { title: "Plano de mesas — Piloto" },

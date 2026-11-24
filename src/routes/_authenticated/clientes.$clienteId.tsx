@@ -26,7 +26,7 @@ import { byTime, indexById, initials, tableLabel } from "@/lib/data/selectors";
 import { formatShortDate } from "@/lib/domain/dates";
 import type { Reservation } from "@/lib/domain/types";
 
-export const Route = createFileRoute("/clientes/$clienteId")({
+export const Route = createFileRoute("/_authenticated/clientes/$clienteId")({
   head: () => ({
     meta: [
       { title: "Ficha de cliente — Piloto" },

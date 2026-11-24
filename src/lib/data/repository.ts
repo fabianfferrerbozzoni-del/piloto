@@ -1,21 +1,21 @@
 import type {
   Customer,
   DiningTable,
-  Employee,
   OpeningDay,
   Reservation,
   Restaurant,
+  Role,
+  TeamMember,
   WorkspaceData,
   Zone,
 } from "@/lib/domain/types";
 
 /**
- * Data access contract for one restaurant workspace (tenant). The UI only talks to
- * this interface; `createLocalRepository` backs it with browser storage today and a
- * Supabase implementation can replace it without touching screens.
+ * Data access contract for one restaurant workspace (tenant). Screens only talk to this
+ * interface; `createSupabaseRepository` implements it against the connected Supabase
+ * project, where row-level security limits every query to the signed-in user's restaurants.
  */
 export interface PilotoRepository {
-  /** Loads (or provisions) the active workspace. */
   load(): Promise<WorkspaceData>;
 
   updateRestaurant(patch: Partial<Omit<Restaurant, "id" | "createdAt">>): Promise<Restaurant>;
@@ -33,8 +33,10 @@ export interface PilotoRepository {
   saveReservation(reservation: Reservation): Promise<Reservation>;
   deleteReservation(id: string): Promise<void>;
 
-  saveEmployee(employee: Employee): Promise<Employee>;
-  deleteEmployee(id: string): Promise<void>;
+  listTeam(): Promise<TeamMember[]>;
+  addMember(email: string, role: Role): Promise<TeamMember[]>;
+  setMemberRole(memberId: string, role: Role): Promise<TeamMember[]>;
+  removeMember(memberId: string): Promise<TeamMember[]>;
 }
 
 export function newId(): string {

@@ -8,4 +8,4 @@
 - [ ] Alta guiada "Crea tu restaurante" + selector de restaurante activo
 - [ ] Repositorio Supabase + conversiones + tests
 - [ ] Permisos por rol en la interfaz
-- [ ] Verificación de aislamiento entre restaurantes
+- [x] Verificación de aislamiento entre restaurantes (27 comprobaciones OK)

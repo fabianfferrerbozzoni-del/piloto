@@ -19,7 +19,7 @@ type Tab = (typeof TABS)[number]["id"];
 
 const isTab = (v: unknown): v is Tab => TABS.some((t) => t.id === v);
 
-export const Route = createFileRoute("/configuracion")({
+export const Route = createFileRoute("/_authenticated/configuracion")({
   validateSearch: (s: Record<string, unknown>): { tab?: Tab } => (isTab(s["tab"]) ? { tab: s["tab"] } : {}),
   head: () => ({
     meta: [

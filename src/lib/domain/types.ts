@@ -1,7 +1,7 @@
 /**
- * PILOTO domain model. Every tenant-owned entity carries `restaurantId`, which maps
- * to the `restaurant_id` column used by row-level security in the backend schema
- * (see docs/supabase/schema.sql).
+ * PILOTO domain model (Spanish values). Every tenant-owned entity carries `restaurantId`,
+ * which maps to the `restaurant_id` column filtered by row-level security in Supabase.
+ * Conversion to database rows lives in src/lib/data/supabase/mappers.ts.
  */
 
 export type Role = "propietario" | "administrador" | "empleado";
@@ -20,7 +20,8 @@ export type ReservationChannel =
   | "presencial"
   | "whatsapp"
   | "email"
-  | "plataforma";
+  | "plataforma"
+  | "otro";
 
 export type TableShape = "redonda" | "cuadrada" | "rectangular";
 
@@ -30,10 +31,10 @@ export interface Restaurant {
   id: string;
   name: string;
   address: string;
-  city: string;
   phone: string;
   email: string;
-  website: string;
+  /** IANA time zone used to compute "today", e.g. Europe/Madrid. */
+  timezone: string;
   /** Default seat time in minutes, used to detect table overlaps. */
   defaultDurationMin: number;
   createdAt: string;
@@ -49,6 +50,7 @@ export interface Zone {
 export interface DiningTable {
   id: string;
   restaurantId: string;
+  /** Empty string when the table has no zone. */
   zoneId: string;
   name: string;
   capacity: number;
@@ -69,6 +71,7 @@ export interface Customer {
 export interface Reservation {
   id: string;
   restaurantId: string;
+  /** Empty string when the customer was deleted. */
   customerId: string;
   /** yyyy-MM-dd */
   date: string;
@@ -96,14 +99,14 @@ export interface OpeningDay {
   shifts: Shift[];
 }
 
-export interface Employee {
+/** A member of the restaurant team (row in restaurant_members + auth email). */
+export interface TeamMember {
   id: string;
-  restaurantId: string;
-  name: string;
+  userId: string;
   email: string;
   role: Role;
-  status: "invitado" | "activo";
   createdAt: string;
+  lastSignInAt: string | null;
 }
 
 export interface WorkspaceData {
@@ -113,5 +116,5 @@ export interface WorkspaceData {
   customers: Customer[];
   reservations: Reservation[];
   hours: OpeningDay[];
-  employees: Employee[];
+  team: TeamMember[];
 }

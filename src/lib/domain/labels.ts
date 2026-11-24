@@ -16,6 +16,7 @@ export const CHANNEL_LABEL: Record<ReservationChannel, string> = {
   whatsapp: "WhatsApp",
   email: "Correo",
   plataforma: "Plataforma externa",
+  otro: "Otro",
 };
 
 export const TABLE_STATUS_LABEL: Record<TableStatus, string> = {
