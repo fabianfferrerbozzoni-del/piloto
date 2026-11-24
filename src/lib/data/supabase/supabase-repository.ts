@@ -13,6 +13,7 @@ import {
   reservationFromRow,
   reservationToRow,
   restaurantFromRow,
+  type RestaurantRow,
   restaurantPatchToRow,
   roleFromDb,
   roleToDb,
@@ -92,7 +93,7 @@ export function createSupabaseRepository(
       ]);
 
       return {
-        restaurant: restaurantFromRow(restaurant),
+        restaurant: restaurantFromRow(restaurant as RestaurantRow),
         zones: zones.map(zoneFromRow),
         tables: tables.map(tableFromRow),
         customers: customers.map(customerFromRow),

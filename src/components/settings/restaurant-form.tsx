@@ -17,10 +17,8 @@ import { useWorkspace } from "@/lib/data/piloto-store";
 const schema = z.object({
   name: z.string().trim().min(1, "Indica el nombre del restaurante").max(120),
   address: z.string().trim().max(200),
-  city: z.string().trim().max(100),
   phone: z.union([z.literal(""), z.string().trim().regex(/^[\d\s+()-]{6,30}$/, "Teléfono no válido")]),
   email: z.union([z.literal(""), z.string().trim().email("Correo no válido").max(160)]),
-  website: z.union([z.literal(""), z.string().trim().url("Incluye https://").max(200)]),
   defaultDurationMin: z.number().int().min(30).max(360),
 });
 
@@ -29,10 +27,18 @@ type Errors = Partial<Record<keyof Form, string>>;
 
 export function RestaurantForm() {
   const { restaurant, actions } = useWorkspace();
-  const [form, setForm] = useState<Form>(restaurant);
+  const pick = (r: typeof restaurant): Form => ({
+    name: r.name,
+    address: r.address,
+    phone: r.phone,
+    email: r.email,
+    defaultDurationMin: r.defaultDurationMin,
+  });
+  const [form, setForm] = useState<Form>(() => pick(restaurant));
   const [errors, setErrors] = useState<Errors>({});
 
-  useEffect(() => setForm(restaurant), [restaurant]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => setForm(pick(restaurant)), [restaurant]);
 
   const set = (k: keyof Form) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -61,20 +67,14 @@ export function RestaurantForm() {
         <Field label="Nombre comercial" htmlFor="rs-name" error={errors.name} className="sm:col-span-2">
           <Input id="rs-name" value={form.name} onChange={set("name")} />
         </Field>
-        <Field label="Dirección" htmlFor="rs-address" error={errors.address}>
+        <Field label="Dirección" htmlFor="rs-address" error={errors.address} className="sm:col-span-2">
           <Input id="rs-address" value={form.address} onChange={set("address")} />
-        </Field>
-        <Field label="Ciudad" htmlFor="rs-city" error={errors.city}>
-          <Input id="rs-city" value={form.city} onChange={set("city")} />
         </Field>
         <Field label="Teléfono" htmlFor="rs-phone" error={errors.phone}>
           <Input id="rs-phone" type="tel" value={form.phone} onChange={set("phone")} />
         </Field>
         <Field label="Correo" htmlFor="rs-email" error={errors.email}>
           <Input id="rs-email" type="email" value={form.email} onChange={set("email")} />
-        </Field>
-        <Field label="Web" htmlFor="rs-web" error={errors.website}>
-          <Input id="rs-web" type="url" placeholder="https://" value={form.website} onChange={set("website")} />
         </Field>
         <Field label="Duración habitual de una reserva" hint="Se usa para detectar solapes entre reservas de una misma mesa.">
           <Select

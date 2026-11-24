@@ -19,7 +19,7 @@ import { ReservationRow } from "@/components/reservations/reservation-row";
 import { Button } from "@/components/ui/button";
 import { useWorkspace } from "@/lib/data/piloto-store";
 import { byTime, customerName, indexById, tableLabel } from "@/lib/data/selectors";
-import { formatLongDate, nowTime, plural } from "@/lib/domain/dates";
+import { formatLongDate, nowTimeIn, plural } from "@/lib/domain/dates";
 import { CHANNEL_LABEL } from "@/lib/domain/labels";
 import { getTableStatus, toMinutes } from "@/lib/domain/rules";
 import type { Reservation, ReservationChannel } from "@/lib/domain/types";
@@ -51,7 +51,7 @@ export const Route = createFileRoute("/_authenticated/panel")({
 
 function Dashboard() {
   const ws = useWorkspace();
-  const { reservations, tables, zones, customers, restaurant, hours, employees, today } = ws;
+  const { reservations, tables, zones, customers, restaurant, hours, team, today, role } = ws;
   const [dialog, setDialog] = useState<{ open: boolean; reservation: Reservation | null }>({
     open: false,
     reservation: null,
@@ -74,7 +74,7 @@ function Dashboard() {
   const reserved = statuses.filter((s) => s === "reservada").length;
   const free = statuses.filter((s) => s === "libre").length;
 
-  const now = toMinutes(nowTime());
+  const now = toMinutes(nowTimeIn(restaurant.timezone));
   const upcoming = todays
     .filter((r) => (r.status === "pendiente" || r.status === "confirmada") && toMinutes(r.time) >= now - 30)
     .slice(0, 6);
@@ -106,9 +106,9 @@ function Dashboard() {
     { label: "Datos del restaurante", done: Boolean(restaurant.name), tab: "restaurante" as const },
     { label: "Horarios de apertura", done: hours.some((d) => !d.closed), tab: "horarios" as const },
     { label: "Zonas y mesas", done: tables.length > 0, tab: "mesas" as const },
-    { label: "Equipo", done: employees.length > 0, tab: "equipo" as const },
+    { label: "Equipo", done: team.length > 1, tab: "equipo" as const },
   ];
-  const setupPending = setup.some((s) => !s.done);
+  const setupPending = role !== "empleado" && setup.some((s) => !s.done);
 
   const openNew = () => setDialog({ open: true, reservation: null });
 

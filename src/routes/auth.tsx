@@ -54,10 +54,10 @@ function AuthPage() {
   function validate(needPassword: boolean) {
     const next: { email?: string; password?: string } = {};
     const e = emailSchema.safeParse(email);
-    if (!e.success) next.email = e.error.issues[0]?.message;
+    if (!e.success) next.email = e.error.issues[0]?.message ?? "Correo no válido";
     if (needPassword) {
       const p = passwordSchema.safeParse(password);
-      if (!p.success) next.password = p.error.issues[0]?.message;
+      if (!p.success) next.password = p.error.issues[0]?.message ?? "Contraseña no válida";
     }
     setFieldErrors(next);
     return Object.keys(next).length === 0;

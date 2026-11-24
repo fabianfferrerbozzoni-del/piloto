@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useWorkspace } from "@/lib/data/piloto-store";
 import { byTime, customerName, indexById } from "@/lib/data/selectors";
-import { nowTime } from "@/lib/domain/dates";
+import { nowTimeIn } from "@/lib/domain/dates";
 import { SHAPE_LABEL } from "@/lib/domain/labels";
 import { getTableStatus } from "@/lib/domain/rules";
 import type { Reservation, TableStatus } from "@/lib/domain/types";
@@ -39,7 +39,7 @@ export const Route = createFileRoute("/_authenticated/mesas")({
 const ALL = "__all__";
 
 function MesasPage() {
-  const { zones, tables, reservations, customers, today, actions } = useWorkspace();
+  const { zones, tables, reservations, customers, today, actions, restaurant } = useWorkspace();
   const [zone, setZone] = useState<string>(ALL);
   const [statusFilter, setStatusFilter] = useState<TableStatus | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -203,7 +203,7 @@ function MesasPage() {
                     setDialog({
                       open: true,
                       reservation: null,
-                      defaults: { date: today, time: nowTime(), tableId: selected.id, status: "sentada", channel: "presencial" },
+                      defaults: { date: today, time: nowTimeIn(restaurant.timezone), tableId: selected.id, status: "sentada", channel: "presencial" },
                     })
                   }
                 >
