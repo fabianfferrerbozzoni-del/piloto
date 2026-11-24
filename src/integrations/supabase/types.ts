@@ -241,6 +241,7 @@ export type Database = {
         Row: {
           address: string | null
           created_at: string
+          default_duration_min: number
           email: string | null
           id: string
           name: string
@@ -250,6 +251,7 @@ export type Database = {
         Insert: {
           address?: string | null
           created_at?: string
+          default_duration_min?: number
           email?: string | null
           id?: string
           name: string
@@ -259,6 +261,7 @@ export type Database = {
         Update: {
           address?: string | null
           created_at?: string
+          default_duration_min?: number
           email?: string | null
           id?: string
           name?: string
@@ -275,6 +278,7 @@ export type Database = {
           id: string
           name: string
           restaurant_id: string
+          shape: string
           zone_id: string | null
         }
         Insert: {
@@ -284,6 +288,7 @@ export type Database = {
           id?: string
           name: string
           restaurant_id: string
+          shape?: string
           zone_id?: string | null
         }
         Update: {
@@ -293,6 +298,7 @@ export type Database = {
           id?: string
           name?: string
           restaurant_id?: string
+          shape?: string
           zone_id?: string | null
         }
         Relationships: [
@@ -318,18 +324,21 @@ export type Database = {
           id: string
           name: string
           restaurant_id: string
+          sort_order: number
         }
         Insert: {
           created_at?: string
           id?: string
           name: string
           restaurant_id: string
+          sort_order?: number
         }
         Update: {
           created_at?: string
           id?: string
           name?: string
           restaurant_id?: string
+          sort_order?: number
         }
         Relationships: [
           {
