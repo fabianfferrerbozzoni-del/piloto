@@ -20,6 +20,7 @@ export type Database = {
           email: string | null
           id: string
           name: string
+          notes: string
           phone: string | null
           restaurant_id: string
         }
@@ -28,6 +29,7 @@ export type Database = {
           email?: string | null
           id?: string
           name: string
+          notes?: string
           phone?: string | null
           restaurant_id: string
         }
@@ -36,6 +38,7 @@ export type Database = {
           email?: string | null
           id?: string
           name?: string
+          notes?: string
           phone?: string | null
           restaurant_id?: string
         }
@@ -343,6 +346,20 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      add_member_by_email: {
+        Args: { _email: string; _restaurant: string; _role?: string }
+        Returns: string
+      }
+      create_restaurant: {
+        Args: {
+          _address?: string
+          _email?: string
+          _name: string
+          _phone?: string
+          _timezone?: string
+        }
+        Returns: string
+      }
       is_restaurant_admin: {
         Args: { target_restaurant: string }
         Returns: boolean
@@ -350,6 +367,26 @@ export type Database = {
       is_restaurant_member: {
         Args: { target_restaurant: string }
         Returns: boolean
+      }
+      list_restaurant_team: {
+        Args: { _restaurant: string }
+        Returns: {
+          created_at: string
+          email: string
+          last_sign_in_at: string
+          member_id: string
+          role: string
+          user_id: string
+        }[]
+      }
+      remove_member: { Args: { _member: string }; Returns: undefined }
+      replace_opening_hours: {
+        Args: { _hours: Json; _restaurant: string }
+        Returns: undefined
+      }
+      set_member_role: {
+        Args: { _member: string; _role: string }
+        Returns: undefined
       }
     }
     Enums: {
