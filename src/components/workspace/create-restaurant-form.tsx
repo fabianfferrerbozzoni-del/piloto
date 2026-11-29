@@ -9,7 +9,13 @@ import { friendlyError } from "@/lib/data/supabase/mappers";
 
 const schema = z.object({
   name: z.string().trim().min(1, "Indica el nombre del restaurante").max(120),
-  phone: z.union([z.literal(""), z.string().trim().regex(/^[\d\s+()-]{6,30}$/, "Teléfono no válido")]),
+  phone: z.union([
+    z.literal(""),
+    z
+      .string()
+      .trim()
+      .regex(/^[\d\s+()-]{6,30}$/, "Teléfono no válido"),
+  ]),
   email: z.union([z.literal(""), z.string().trim().email("Correo no válido").max(160)]),
   address: z.string().trim().max(200),
 });

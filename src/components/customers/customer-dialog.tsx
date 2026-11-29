@@ -77,14 +77,18 @@ export function CustomerDialog({
       setErrors({ phone: `Ya existe un cliente con este teléfono: ${dup.name}` });
       return;
     }
-    const saved = await actions.saveCustomer({ ...(customer ? { id: customer.id } : {}), ...parsed.data });
+    const saved = await actions.saveCustomer({
+      ...(customer ? { id: customer.id } : {}),
+      ...parsed.data,
+    });
     toast.success(customer ? "Cliente actualizado" : "Cliente creado");
     onOpenChange(false);
     onSaved?.(saved);
   }
 
-  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-    setForm((f) => ({ ...f, [k]: e.target.value }));
+  const set =
+    (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+      setForm((f) => ({ ...f, [k]: e.target.value }));
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -93,7 +97,9 @@ export function CustomerDialog({
           <DialogTitle className="font-display text-3xl font-normal">
             {customer ? "Editar cliente" : "Nuevo cliente"}
           </DialogTitle>
-          <DialogDescription>El teléfono identifica al cliente al crear reservas.</DialogDescription>
+          <DialogDescription>
+            El teléfono identifica al cliente al crear reservas.
+          </DialogDescription>
         </DialogHeader>
         <form onSubmit={submit} className="grid gap-4" noValidate>
           <Field label="Nombre" htmlFor="c-name" error={errors.name}>
@@ -107,7 +113,12 @@ export function CustomerDialog({
               <Input id="c-email" type="email" value={form.email} onChange={set("email")} />
             </Field>
           </div>
-          <Field label="Notas" htmlFor="c-notes" error={errors.notes} hint="Alergias, preferencias, mesa favorita…">
+          <Field
+            label="Notas"
+            htmlFor="c-notes"
+            error={errors.notes}
+            hint="Alergias, preferencias, mesa favorita…"
+          >
             <Textarea id="c-notes" rows={4} value={form.notes} onChange={set("notes")} />
           </Field>
           <DialogFooter>

@@ -1,11 +1,7 @@
-# Roadmap — Conectar PILOTO a Supabase
+# PILOTO — Estado técnico
 
-- [x] Permisos, integridad entre restaurantes, alta de restaurante, equipo, horarios, notas, estado "seated" (migración 1)
-- [x] Canales propios: email, walk_in, platform
-- [x] Campos extra en la base: forma de mesa, orden de zonas, duración habitual
-- [ ] Equipo: añadir usuarios ya registrados por correo (confirmado)
-- [ ] Inicio de sesión (/auth) y zona protegida
-- [ ] Alta guiada "Crea tu restaurante" + selector de restaurante activo
-- [ ] Repositorio Supabase + conversiones + tests
-- [ ] Permisos por rol en la interfaz
-- [x] Verificación de aislamiento entre restaurantes (27 comprobaciones OK)
+La autenticación Supabase, el espacio multi-restaurante, la selección del restaurante activo, el repositorio Supabase y los flujos de equipo están implementados en la aplicación.
+
+Pendiente para preparar una instalación nueva de Supabase: obtener el esquema real del proyecto existente, conciliarlo con `src/integrations/supabase/types.ts` y el adaptador, y versionar una migración inicial revisada. No aplicar `docs/supabase/schema.sql`: es un borrador histórico con nombres y columnas incompatibles.
+
+La verificación de aislamiento que requiere `SUPABASE_SERVICE_ROLE_KEY` debe ejecutarse solo contra un proyecto de pruebas aislado.

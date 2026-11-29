@@ -29,8 +29,12 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
 
         <div className="mx-3 mb-6 hidden rounded-lg border border-sidebar-border bg-sidebar-accent/60 px-3 py-2.5 lg:block">
-          <p className="text-[0.65rem] uppercase tracking-[0.12em] text-sidebar-muted">Restaurante</p>
-          <p className="truncate text-sm font-medium text-sidebar-accent-foreground">{restaurantName}</p>
+          <p className="text-[0.65rem] uppercase tracking-[0.12em] text-sidebar-muted">
+            Restaurante
+          </p>
+          <p className="truncate text-sm font-medium text-sidebar-accent-foreground">
+            {restaurantName}
+          </p>
         </div>
 
         <nav className="flex flex-1 flex-col gap-1 px-3" aria-label="Principal">
@@ -52,7 +56,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                 {active && (
                   <span className="absolute inset-y-2 left-0 w-0.5 rounded-full bg-sidebar-primary" />
                 )}
-                <item.icon className={cn("size-[1.1rem] shrink-0", active && "text-sidebar-primary")} />
+                <item.icon
+                  className={cn("size-[1.1rem] shrink-0", active && "text-sidebar-primary")}
+                />
                 <span className="hidden lg:inline">{item.label}</span>
               </Link>
             );

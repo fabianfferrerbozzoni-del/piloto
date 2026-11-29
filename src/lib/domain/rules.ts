@@ -1,10 +1,4 @@
-import type {
-  DiningTable,
-  Reservation,
-  ReservationStatus,
-  Role,
-  TableStatus,
-} from "./types";
+import type { DiningTable, Reservation, ReservationStatus, Role, TableStatus } from "./types";
 
 /** Reservations that still hold a table (not cancelled, finished or no-show). */
 export const ACTIVE_STATUSES: readonly ReservationStatus[] = ["pendiente", "confirmada", "sentada"];

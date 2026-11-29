@@ -89,8 +89,12 @@ export function WorkspaceRoot({
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
         <DialogContent className="sm:rounded-2xl">
           <DialogHeader>
-            <DialogTitle className="font-display text-3xl font-normal">Nuevo restaurante</DialogTitle>
-            <DialogDescription>Tendrá sus propios datos y su propio equipo. Serás su propietario.</DialogDescription>
+            <DialogTitle className="font-display text-3xl font-normal">
+              Nuevo restaurante
+            </DialogTitle>
+            <DialogDescription>
+              Tendrá sus propios datos y su propio equipo. Serás su propietario.
+            </DialogDescription>
           </DialogHeader>
           <CreateRestaurantForm onCreated={onCreated} />
         </DialogContent>

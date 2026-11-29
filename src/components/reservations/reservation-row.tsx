@@ -29,11 +29,18 @@ export function ReservationRow({
       )}
     >
       <div className="w-14 shrink-0">
-        <p className="font-mono text-base font-medium tabular text-foreground">{reservation.time}</p>
+        <p className="font-mono text-base font-medium tabular text-foreground">
+          {reservation.time}
+        </p>
         {showDate && <p className="text-[0.7rem] text-muted-foreground">{showDate}</p>}
       </div>
       <div className="min-w-0 flex-1">
-        <p className={cn("truncate font-medium", dimmed && "line-through decoration-muted-foreground/50")}>
+        <p
+          className={cn(
+            "truncate font-medium",
+            dimmed && "line-through decoration-muted-foreground/50",
+          )}
+        >
           {customer}
         </p>
         <p className="truncate text-xs text-muted-foreground">

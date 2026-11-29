@@ -32,7 +32,10 @@ export const Route = createFileRoute("/_authenticated/clientes/$clienteId")({
       { title: "Ficha de cliente — Piloto" },
       { name: "description", content: "Contacto, historial de reservas y notas del cliente." },
       { property: "og:title", content: "Ficha de cliente — Piloto" },
-      { property: "og:description", content: "Historial y preferencias de un cliente del restaurante." },
+      {
+        property: "og:description",
+        content: "Historial y preferencias de un cliente del restaurante.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
@@ -84,14 +87,19 @@ function ClienteDetail() {
   }
 
   const visits = history.filter((r) => r.status === "completada" || r.status === "sentada").length;
-  const cancelled = history.filter((r) => r.status === "cancelada" || r.status === "no_presentada").length;
+  const cancelled = history.filter(
+    (r) => r.status === "cancelada" || r.status === "no_presentada",
+  ).length;
   const guests = history
     .filter((r) => r.status === "completada" || r.status === "sentada")
     .reduce((s, r) => s + r.partySize, 0);
 
   return (
     <Page>
-      <Link to="/clientes" className="mb-6 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+      <Link
+        to="/clientes"
+        className="mb-6 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+      >
         <ArrowLeft className="size-4" /> Clientes
       </Link>
 
@@ -102,12 +110,19 @@ function ClienteDetail() {
               <span className="flex size-16 items-center justify-center rounded-full bg-primary font-display text-2xl text-primary-foreground">
                 {initials(customer.name)}
               </span>
-              <Button variant="ghost" size="icon" aria-label="Editar cliente" onClick={() => setEditOpen(true)}>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Editar cliente"
+                onClick={() => setEditOpen(true)}
+              >
                 <Pencil />
               </Button>
             </div>
             <h1 className="mt-4 font-display text-4xl leading-tight">{customer.name}</h1>
-            <p className="text-xs text-muted-foreground">Cliente desde {formatShortDate(customer.createdAt.slice(0, 10))}</p>
+            <p className="text-xs text-muted-foreground">
+              Cliente desde {formatShortDate(customer.createdAt.slice(0, 10))}
+            </p>
             <ul className="mt-5 space-y-2 text-sm">
               <li className="flex items-center gap-2">
                 <Phone className="size-4 text-muted-foreground" />
@@ -173,7 +188,8 @@ function ClienteDetail() {
               <AlertDialogHeader>
                 <AlertDialogTitle>¿Eliminar a {customer.name}?</AlertDialogTitle>
                 <AlertDialogDescription>
-                  Se borrará la ficha y todas sus reservas ({history.length}). Esta acción no se puede deshacer.
+                  Se borrará la ficha y todas sus reservas ({history.length}). Esta acción no se
+                  puede deshacer.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>

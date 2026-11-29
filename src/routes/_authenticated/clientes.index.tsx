@@ -16,9 +16,15 @@ export const Route = createFileRoute("/_authenticated/clientes/")({
   head: () => ({
     meta: [
       { title: "Clientes — Piloto" },
-      { name: "description", content: "Fichas de clientes con contacto, historial de reservas y notas." },
+      {
+        name: "description",
+        content: "Fichas de clientes con contacto, historial de reservas y notas.",
+      },
       { property: "og:title", content: "Clientes — Piloto" },
-      { property: "og:description", content: "Conoce a tus clientes: contacto, visitas y preferencias." },
+      {
+        property: "og:description",
+        content: "Conoce a tus clientes: contacto, visitas y preferencias.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

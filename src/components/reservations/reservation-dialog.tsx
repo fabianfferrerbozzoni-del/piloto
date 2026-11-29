@@ -117,12 +117,18 @@ export function ReservationDialog({
   const conflict =
     selectedTable && date && time
       ? findTableConflict(
-          { id: reservation?.id ?? "", tableId: selectedTable.id, date, time, durationMin: duration },
+          {
+            id: reservation?.id ?? "",
+            tableId: selectedTable.id,
+            date,
+            time,
+            durationMin: duration,
+          },
           reservations,
         )
       : null;
   const conflictName = conflict
-    ? customers.find((c) => c.id === conflict.customerId)?.name ?? "otra reserva"
+    ? (customers.find((c) => c.id === conflict.customerId)?.name ?? "otra reserva")
     : "";
 
   async function handleSubmit(e: React.FormEvent) {
@@ -151,10 +157,18 @@ export function ReservationDialog({
           });
           customerId = current.id;
         } else {
-          customerId = await actions.resolveCustomer(parsed.data.name, parsed.data.phone, parsed.data.email);
+          customerId = await actions.resolveCustomer(
+            parsed.data.name,
+            parsed.data.phone,
+            parsed.data.email,
+          );
         }
       } else {
-        customerId = await actions.resolveCustomer(parsed.data.name, parsed.data.phone, parsed.data.email);
+        customerId = await actions.resolveCustomer(
+          parsed.data.name,
+          parsed.data.phone,
+          parsed.data.email,
+        );
       }
       await actions.saveReservation({
         ...(reservation ? { id: reservation.id } : {}),
@@ -204,7 +218,12 @@ export function ReservationDialog({
             <p className="eyebrow">Cliente</p>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Nombre" htmlFor="r-name" error={errors.name}>
-                <Input id="r-name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" />
+                <Input
+                  id="r-name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  autoComplete="off"
+                />
               </Field>
               <Field
                 label="Teléfono"
@@ -227,8 +246,18 @@ export function ReservationDialog({
                   autoComplete="off"
                 />
               </Field>
-              <Field label="Correo (opcional)" htmlFor="r-email" error={errors.email} className="sm:col-span-2">
-                <Input id="r-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+              <Field
+                label="Correo (opcional)"
+                htmlFor="r-email"
+                error={errors.email}
+                className="sm:col-span-2"
+              >
+                <Input
+                  id="r-email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
               </Field>
             </div>
           </section>
@@ -247,10 +276,21 @@ export function ReservationDialog({
                 />
               </Field>
               <Field label="Fecha" htmlFor="r-date" error={errors.date}>
-                <Input id="r-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+                <Input
+                  id="r-date"
+                  type="date"
+                  value={date}
+                  onChange={(e) => setDate(e.target.value)}
+                />
               </Field>
               <Field label="Hora" htmlFor="r-time" error={errors.time}>
-                <Input id="r-time" type="time" step={900} value={time} onChange={(e) => setTime(e.target.value)} />
+                <Input
+                  id="r-time"
+                  type="time"
+                  step={900}
+                  value={time}
+                  onChange={(e) => setTime(e.target.value)}
+                />
               </Field>
               <Field label="Duración">
                 <Select value={String(duration)} onValueChange={(v) => setDuration(Number(v))}>
@@ -260,7 +300,9 @@ export function ReservationDialog({
                   <SelectContent>
                     {DURATIONS.map((d) => (
                       <SelectItem key={d} value={String(d)}>
-                        {d >= 60 ? `${Math.floor(d / 60)} h${d % 60 ? ` ${d % 60} min` : ""}` : `${d} min`}
+                        {d >= 60
+                          ? `${Math.floor(d / 60)} h${d % 60 ? ` ${d % 60} min` : ""}`
+                          : `${d} min`}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -316,8 +358,8 @@ export function ReservationDialog({
                   )}
                   {selectedTable && !tableFits(selectedTable, size) && (
                     <p>
-                      {selectedTable.name} tiene capacidad para {selectedTable.capacity} y la reserva es de{" "}
-                      {size}.
+                      {selectedTable.name} tiene capacidad para {selectedTable.capacity} y la
+                      reserva es de {size}.
                     </p>
                   )}
                 </div>
@@ -355,8 +397,17 @@ export function ReservationDialog({
               </Field>
             </div>
 
-            <Field label="Notas (alergias, celebración, preferencias…)" htmlFor="r-notes" error={errors.notes}>
-              <Textarea id="r-notes" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} />
+            <Field
+              label="Notas (alergias, celebración, preferencias…)"
+              htmlFor="r-notes"
+              error={errors.notes}
+            >
+              <Textarea
+                id="r-notes"
+                rows={3}
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+              />
             </Field>
           </section>
 

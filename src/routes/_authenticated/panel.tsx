@@ -31,7 +31,8 @@ export const Route = createFileRoute("/_authenticated/panel")({
       { title: "Panel del día — Piloto" },
       {
         name: "description",
-        content: "Resumen del día: reservas, mesas libres y ocupadas, próximas llegadas y cancelaciones.",
+        content:
+          "Resumen del día: reservas, mesas libres y ocupadas, próximas llegadas y cancelaciones.",
       },
       { property: "og:title", content: "Panel del día — Piloto" },
       {
@@ -76,7 +77,10 @@ function Dashboard() {
 
   const now = toMinutes(nowTimeIn(restaurant.timezone));
   const upcoming = todays
-    .filter((r) => (r.status === "pendiente" || r.status === "confirmada") && toMinutes(r.time) >= now - 30)
+    .filter(
+      (r) =>
+        (r.status === "pendiente" || r.status === "confirmada") && toMinutes(r.time) >= now - 30,
+    )
     .slice(0, 6);
   const seated = todays.filter((r) => r.status === "sentada");
 
@@ -116,7 +120,15 @@ function Dashboard() {
     <Page>
       <PageHeader
         eyebrow={formatLongDate(today)}
-        title={restaurant.name ? <>Hoy en <em className="text-primary">{restaurant.name}</em></> : "Panel del día"}
+        title={
+          restaurant.name ? (
+            <>
+              Hoy en <em className="text-primary">{restaurant.name}</em>
+            </>
+          ) : (
+            "Panel del día"
+          )
+        }
         description="Lo esencial del servicio de hoy, de un vistazo."
         actions={
           <Button onClick={openNew}>
@@ -146,12 +158,19 @@ function Dashboard() {
                     <span
                       className={cn(
                         "flex size-7 shrink-0 items-center justify-center rounded-full border text-xs font-medium",
-                        step.done ? "border-primary bg-primary text-primary-foreground" : "text-muted-foreground",
+                        step.done
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "text-muted-foreground",
                       )}
                     >
                       {step.done ? <Check className="size-3.5" /> : i + 1}
                     </span>
-                    <span className={cn("flex-1 text-sm", step.done && "text-muted-foreground line-through")}>
+                    <span
+                      className={cn(
+                        "flex-1 text-sm",
+                        step.done && "text-muted-foreground line-through",
+                      )}
+                    >
                       {step.label}
                     </span>
                     <ArrowRight className="size-4 text-muted-foreground" />
@@ -164,7 +183,12 @@ function Dashboard() {
       )}
 
       <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
-        <Stat icon={CalendarCheck} label="Reservas hoy" value={live.length} sub={plural(guests, "comensal", "comensales")} />
+        <Stat
+          icon={CalendarCheck}
+          label="Reservas hoy"
+          value={live.length}
+          sub={plural(guests, "comensal", "comensales")}
+        />
         <Stat
           icon={Armchair}
           label="Mesas ocupadas"
@@ -248,9 +272,18 @@ function Dashboard() {
           ) : (
             <>
               <div className="mt-5 flex h-3 overflow-hidden rounded-full bg-muted">
-                <div className="bg-occupied" style={{ width: `${(occupied / activeTables.length) * 100}%` }} />
-                <div className="bg-reserved" style={{ width: `${(reserved / activeTables.length) * 100}%` }} />
-                <div className="bg-free" style={{ width: `${(free / activeTables.length) * 100}%` }} />
+                <div
+                  className="bg-occupied"
+                  style={{ width: `${(occupied / activeTables.length) * 100}%` }}
+                />
+                <div
+                  className="bg-reserved"
+                  style={{ width: `${(reserved / activeTables.length) * 100}%` }}
+                />
+                <div
+                  className="bg-free"
+                  style={{ width: `${(free / activeTables.length) * 100}%` }}
+                />
               </div>
               <dl className="mt-5 grid grid-cols-3 gap-3 text-sm">
                 <Legend label="Ocupadas" value={occupied} className="bg-occupied" />
@@ -291,8 +324,20 @@ function Dashboard() {
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={hourly} margin={{ left: -24, right: 4, top: 8 }}>
                   <CartesianGrid vertical={false} stroke="var(--color-border)" />
-                  <XAxis dataKey="hora" tickLine={false} axisLine={false} fontSize={11} stroke="var(--color-muted-foreground)" />
-                  <YAxis allowDecimals={false} tickLine={false} axisLine={false} fontSize={11} stroke="var(--color-muted-foreground)" />
+                  <XAxis
+                    dataKey="hora"
+                    tickLine={false}
+                    axisLine={false}
+                    fontSize={11}
+                    stroke="var(--color-muted-foreground)"
+                  />
+                  <YAxis
+                    allowDecimals={false}
+                    tickLine={false}
+                    axisLine={false}
+                    fontSize={11}
+                    stroke="var(--color-muted-foreground)"
+                  />
                   <Tooltip
                     cursor={{ fill: "var(--color-muted)" }}
                     contentStyle={{
@@ -323,7 +368,10 @@ function Dashboard() {
                     <span className="tabular text-muted-foreground">{n}</span>
                   </div>
                   <div className="h-1.5 rounded-full bg-muted">
-                    <div className="h-full rounded-full bg-primary" style={{ width: `${(n / live.length) * 100}%` }} />
+                    <div
+                      className="h-full rounded-full bg-primary"
+                      style={{ width: `${(n / live.length) * 100}%` }}
+                    />
                   </div>
                 </li>
               ))}
@@ -398,4 +446,3 @@ function Legend({ label, value, className }: { label: string; value: number; cla
     </div>
   );
 }
-

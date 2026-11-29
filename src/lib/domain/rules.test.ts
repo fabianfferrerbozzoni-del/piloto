@@ -39,13 +39,25 @@ describe("table status", () => {
 describe("table conflicts", () => {
   it("flags an overlapping reservation on the same table", () => {
     const existing = res({ id: "a", time: "21:00", durationMin: 90 });
-    const candidate = { id: "b", tableId: "t1", date: "2026-11-24", time: "22:00", durationMin: 90 };
+    const candidate = {
+      id: "b",
+      tableId: "t1",
+      date: "2026-11-24",
+      time: "22:00",
+      durationMin: 90,
+    };
     expect(findTableConflict(candidate, [existing])?.id).toBe("a");
   });
 
   it("allows a reservation that starts when the previous one ends", () => {
     const existing = res({ id: "a", time: "21:00", durationMin: 90 });
-    const candidate = { id: "b", tableId: "t1", date: "2026-11-24", time: "22:30", durationMin: 90 };
+    const candidate = {
+      id: "b",
+      tableId: "t1",
+      date: "2026-11-24",
+      time: "22:30",
+      durationMin: 90,
+    };
     expect(findTableConflict(candidate, [existing])).toBeNull();
   });
 });

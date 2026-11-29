@@ -52,7 +52,8 @@ export function writeActiveRestaurant(id: string) {
 /** Same-origin path to return to after sign-in; anything else falls back to the dashboard. */
 export function safeRedirect(target: unknown): string {
   if (typeof target !== "string") return "/panel";
-  if (!target.startsWith("/") || target.startsWith("//") || target.startsWith("/\\")) return "/panel";
+  if (!target.startsWith("/") || target.startsWith("//") || target.startsWith("/\\"))
+    return "/panel";
   if (target.startsWith("/auth") || target.startsWith("/restablecer")) return "/panel";
   return target;
 }
@@ -65,6 +66,7 @@ export function authErrorMessage(message: string | undefined): string {
   if (m.includes("email not confirmed")) return "Confirma tu correo antes de entrar.";
   if (m.includes("password") && (m.includes("short") || m.includes("least") || m.includes("weak")))
     return "La contraseña es demasiado débil. Usa al menos 8 caracteres.";
-  if (m.includes("rate limit") || m.includes("too many")) return "Demasiados intentos. Espera un momento.";
+  if (m.includes("rate limit") || m.includes("too many"))
+    return "Demasiados intentos. Espera un momento.";
   return "No se ha podido completar. Inténtalo de nuevo.";
 }

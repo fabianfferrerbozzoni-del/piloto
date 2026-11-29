@@ -66,7 +66,13 @@ export function ReservationStatusBadge({
   );
 }
 
-export function TableStatusBadge({ status, className }: { status: TableStatus; className?: string }) {
+export function TableStatusBadge({
+  status,
+  className,
+}: {
+  status: TableStatus;
+  className?: string;
+}) {
   const t = TABLE_TONE[status];
   return (
     <span className={cn(tone({ tone: t }), className)}>

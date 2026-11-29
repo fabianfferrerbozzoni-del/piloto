@@ -40,15 +40,22 @@ export const Route = createFileRoute("/_authenticated/reservas")({
   validateSearch: (s: Record<string, unknown>): ReservasSearch => {
     const out: ReservasSearch = {};
     if (s["vista"] === "listado" || s["vista"] === "calendario") out.vista = s["vista"];
-    if (typeof s["fecha"] === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s["fecha"])) out.fecha = s["fecha"];
+    if (typeof s["fecha"] === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s["fecha"]))
+      out.fecha = s["fecha"];
     return out;
   },
   head: () => ({
     meta: [
       { title: "Reservas — Piloto" },
-      { name: "description", content: "Calendario y listado de reservas: crea, modifica y cancela reservas." },
+      {
+        name: "description",
+        content: "Calendario y listado de reservas: crea, modifica y cancela reservas.",
+      },
       { property: "og:title", content: "Reservas — Piloto" },
-      { property: "og:description", content: "Gestiona las reservas de tu restaurante por día y por mes." },
+      {
+        property: "og:description",
+        content: "Gestiona las reservas de tu restaurante por día y por mes.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -96,11 +103,17 @@ function ReservasPage() {
     .filter((r) => (q ? true : r.date === date))
     .filter(matchesQuery)
     .filter((r) =>
-      filter === "todas" ? true : filter === "activas" ? isActive(r) || r.status === "completada" : !isActive(r) && r.status !== "completada",
+      filter === "todas"
+        ? true
+        : filter === "activas"
+          ? isActive(r) || r.status === "completada"
+          : !isActive(r) && r.status !== "completada",
     )
     .sort(byTime);
 
-  const dayStats = reservations.filter((r) => r.date === date && r.status !== "cancelada" && r.status !== "no_presentada");
+  const dayStats = reservations.filter(
+    (r) => r.date === date && r.status !== "cancelada" && r.status !== "no_presentada",
+  );
 
   return (
     <Page>
@@ -129,7 +142,9 @@ function ReservasPage() {
               onClick={() => setView(v)}
               className={cn(
                 "flex items-center gap-2 rounded-md px-3 py-1.5 text-sm transition-colors",
-                view === v ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
+                view === v
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:text-foreground",
               )}
             >
               <Icon className="size-4" /> {label}
@@ -158,17 +173,31 @@ function ReservasPage() {
               </p>
             ) : (
               <div className="flex items-center gap-2">
-                <Button variant="outline" size="icon" aria-label="Día anterior" onClick={() => setDate(toISODate(addDays(parseISO(date), -1)))}>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  aria-label="Día anterior"
+                  onClick={() => setDate(toISODate(addDays(parseISO(date), -1)))}
+                >
                   <ChevronLeft />
                 </Button>
-                <Button variant="outline" size="icon" aria-label="Día siguiente" onClick={() => setDate(toISODate(addDays(parseISO(date), 1)))}>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  aria-label="Día siguiente"
+                  onClick={() => setDate(toISODate(addDays(parseISO(date), 1)))}
+                >
                   <ChevronRight />
                 </Button>
                 <div className="ml-1">
                   <p className="font-medium first-letter:uppercase">{formatLongDate(date)}</p>
                   <p className="text-xs text-muted-foreground">
                     {plural(dayStats.length, "reserva", "reservas")} ·{" "}
-                    {plural(dayStats.reduce((s, r) => s + r.partySize, 0), "comensal", "comensales")}
+                    {plural(
+                      dayStats.reduce((s, r) => s + r.partySize, 0),
+                      "comensal",
+                      "comensales",
+                    )}
                   </p>
                 </div>
                 {date !== today && (
@@ -179,7 +208,13 @@ function ReservasPage() {
               </div>
             )}
             <div className="flex items-center gap-2">
-              <Input type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} className="h-8 w-auto bg-card text-xs" aria-label="Ir a fecha" />
+              <Input
+                type="date"
+                value={date}
+                onChange={(e) => e.target.value && setDate(e.target.value)}
+                className="h-8 w-auto bg-card text-xs"
+                aria-label="Ir a fecha"
+              />
               <div className="inline-flex rounded-md bg-muted p-0.5 text-xs">
                 {(["todas", "activas", "canceladas"] as const).map((f) => (
                   <button
@@ -188,7 +223,9 @@ function ReservasPage() {
                     onClick={() => setFilter(f)}
                     className={cn(
                       "rounded px-2.5 py-1 capitalize transition-colors",
-                      filter === f ? "bg-card text-foreground shadow-card" : "text-muted-foreground",
+                      filter === f
+                        ? "bg-card text-foreground shadow-card"
+                        : "text-muted-foreground",
                     )}
                   >
                     {f}
@@ -201,10 +238,18 @@ function ReservasPage() {
             <EmptyState
               icon={CalendarDays}
               title={q ? "Sin resultados" : "No hay reservas este día"}
-              description={q ? "Prueba con otro nombre o teléfono." : "Crea una reserva para empezar a llenar el libro."}
+              description={
+                q
+                  ? "Prueba con otro nombre o teléfono."
+                  : "Crea una reserva para empezar a llenar el libro."
+              }
               action={
                 !q && (
-                  <Button variant="outline" size="sm" onClick={() => setDialog({ open: true, reservation: null })}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setDialog({ open: true, reservation: null })}
+                  >
                     <Plus /> Nueva reserva
                   </Button>
                 )
@@ -283,15 +328,27 @@ function MonthCalendar({
   return (
     <section className="surface overflow-hidden">
       <div className="flex items-center justify-between border-b px-5 py-4">
-        <p className="font-display text-3xl capitalize">{format(anchor, "MMMM yyyy", { locale: es })}</p>
+        <p className="font-display text-3xl capitalize">
+          {format(anchor, "MMMM yyyy", { locale: es })}
+        </p>
         <div className="flex gap-2">
-          <Button variant="outline" size="icon" aria-label="Mes anterior" onClick={() => onMonth(toISODate(addMonths(anchor, -1)))}>
+          <Button
+            variant="outline"
+            size="icon"
+            aria-label="Mes anterior"
+            onClick={() => onMonth(toISODate(addMonths(anchor, -1)))}
+          >
             <ChevronLeft />
           </Button>
           <Button variant="outline" size="sm" onClick={() => onMonth(today)}>
             Hoy
           </Button>
-          <Button variant="outline" size="icon" aria-label="Mes siguiente" onClick={() => onMonth(toISODate(addMonths(anchor, 1)))}>
+          <Button
+            variant="outline"
+            size="icon"
+            aria-label="Mes siguiente"
+            onClick={() => onMonth(toISODate(addMonths(anchor, 1)))}
+          >
             <ChevronRight />
           </Button>
         </div>
@@ -330,16 +387,27 @@ function MonthCalendar({
               {info && info.count > 0 && (
                 <div className="mt-auto w-full">
                   <p className="text-xs font-medium text-foreground">
-                    {info.count} <span className="hidden sm:inline">{info.count === 1 ? "reserva" : "reservas"}</span>
+                    {info.count}{" "}
+                    <span className="hidden sm:inline">
+                      {info.count === 1 ? "reserva" : "reservas"}
+                    </span>
                   </p>
-                  <p className="hidden text-[0.7rem] text-muted-foreground sm:block">{info.guests} pax</p>
+                  <p className="hidden text-[0.7rem] text-muted-foreground sm:block">
+                    {info.guests} pax
+                  </p>
                   <div className="mt-1 h-1 rounded-full bg-muted">
-                    <div className="h-full rounded-full bg-primary" style={{ width: `${(info.guests / maxGuests) * 100}%` }} />
+                    <div
+                      className="h-full rounded-full bg-primary"
+                      style={{ width: `${(info.guests / maxGuests) * 100}%` }}
+                    />
                   </div>
                 </div>
               )}
               {info && info.cancelled > 0 && (
-                <span className="absolute right-2 top-2 size-1.5 rounded-full bg-cancelled" title={`${info.cancelled} canceladas`} />
+                <span
+                  className="absolute right-2 top-2 size-1.5 rounded-full bg-cancelled"
+                  title={`${info.cancelled} canceladas`}
+                />
               )}
             </button>
           );

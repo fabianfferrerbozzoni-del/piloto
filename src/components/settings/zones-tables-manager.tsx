@@ -30,7 +30,10 @@ export function ZonesTablesManager() {
   const { zones, tables, actions } = useWorkspace();
   const [newZone, setNewZone] = useState("");
   const [editingZone, setEditingZone] = useState<{ id: string; name: string } | null>(null);
-  const [tableDialog, setTableDialog] = useState<{ open: boolean; table: Partial<DiningTable> | null }>({
+  const [tableDialog, setTableDialog] = useState<{
+    open: boolean;
+    table: Partial<DiningTable> | null;
+  }>({
     open: false,
     table: null,
   });
@@ -50,9 +53,16 @@ export function ZonesTablesManager() {
     <div className="space-y-6">
       <section className="surface p-6">
         <h2 className="font-medium">Zonas</h2>
-        <p className="mb-4 text-sm text-muted-foreground">Sala, terraza, barra, reservado… Agrupa tus mesas por espacios.</p>
+        <p className="mb-4 text-sm text-muted-foreground">
+          Sala, terraza, barra, reservado… Agrupa tus mesas por espacios.
+        </p>
         <form onSubmit={addZone} className="flex gap-2">
-          <Input value={newZone} onChange={(e) => setNewZone(e.target.value)} placeholder="Nombre de la zona" className="max-w-xs" />
+          <Input
+            value={newZone}
+            onChange={(e) => setNewZone(e.target.value)}
+            placeholder="Nombre de la zona"
+            className="max-w-xs"
+          />
           <Button type="submit" disabled={!newZone.trim()}>
             <Plus /> Añadir zona
           </Button>
@@ -61,7 +71,11 @@ export function ZonesTablesManager() {
 
       {sorted.length === 0 ? (
         <div className="surface">
-          <EmptyState icon={LayoutGrid} title="Sin zonas" description="Crea al menos una zona para poder añadir mesas." />
+          <EmptyState
+            icon={LayoutGrid}
+            title="Sin zonas"
+            description="Crea al menos una zona para poder añadir mesas."
+          />
         </div>
       ) : (
         sorted.map((zone) => {
@@ -91,20 +105,36 @@ export function ZonesTablesManager() {
                     <Button type="submit" size="icon" variant="ghost" aria-label="Guardar">
                       <Check />
                     </Button>
-                    <Button type="button" size="icon" variant="ghost" aria-label="Cancelar" onClick={() => setEditingZone(null)}>
+                    <Button
+                      type="button"
+                      size="icon"
+                      variant="ghost"
+                      aria-label="Cancelar"
+                      onClick={() => setEditingZone(null)}
+                    >
                       <X />
                     </Button>
                   </form>
                 ) : (
                   <div className="flex items-center gap-2">
                     <h3 className="font-display text-2xl">{zone.name}</h3>
-                    <Button size="icon" variant="ghost" className="size-7" aria-label="Renombrar zona" onClick={() => setEditingZone({ id: zone.id, name: zone.name })}>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="size-7"
+                      aria-label="Renombrar zona"
+                      onClick={() => setEditingZone({ id: zone.id, name: zone.name })}
+                    >
                       <Pencil />
                     </Button>
                   </div>
                 )}
                 <div className="flex gap-1">
-                  <Button size="sm" variant="soft" onClick={() => setTableDialog({ open: true, table: { zoneId: zone.id } })}>
+                  <Button
+                    size="sm"
+                    variant="soft"
+                    onClick={() => setTableDialog({ open: true, table: { zoneId: zone.id } })}
+                  >
                     <Plus /> Mesa
                   </Button>
                   <Button
@@ -112,7 +142,13 @@ export function ZonesTablesManager() {
                     variant="ghost-destructive"
                     aria-label="Eliminar zona"
                     onClick={async () => {
-                      if (zt.length > 0 && !window.confirm(`Se eliminarán también ${zt.length} mesas de «${zone.name}». ¿Continuar?`)) return;
+                      if (
+                        zt.length > 0 &&
+                        !window.confirm(
+                          `Se eliminarán también ${zt.length} mesas de «${zone.name}». ¿Continuar?`,
+                        )
+                      )
+                        return;
                       await actions.deleteZone(zone.id);
                       toast("Zona eliminada");
                     }}
@@ -137,7 +173,12 @@ export function ZonesTablesManager() {
                           {!t.active && " · Inactiva"}
                         </p>
                       </div>
-                      <Button size="icon" variant="ghost" aria-label={`Editar ${t.name}`} onClick={() => setTableDialog({ open: true, table: t })}>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        aria-label={`Editar ${t.name}`}
+                        onClick={() => setTableDialog({ open: true, table: t })}
+                      >
                         <Pencil />
                       </Button>
                     </li>
@@ -195,7 +236,8 @@ function TableDialog({
     e.preventDefault();
     const cap = Number(capacity);
     if (!name.trim()) return setError("Indica un nombre");
-    if (!Number.isInteger(cap) || cap < 1 || cap > 40) return setError("La capacidad debe estar entre 1 y 40");
+    if (!Number.isInteger(cap) || cap < 1 || cap > 40)
+      return setError("La capacidad debe estar entre 1 y 40");
     if (!zoneId) return setError("Elige una zona");
     await actions.saveTable({
       ...(table?.id ? { id: table.id } : {}),
@@ -213,7 +255,9 @@ function TableDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:rounded-2xl">
         <DialogHeader>
-          <DialogTitle className="font-display text-3xl font-normal">{editing ? "Editar mesa" : "Nueva mesa"}</DialogTitle>
+          <DialogTitle className="font-display text-3xl font-normal">
+            {editing ? "Editar mesa" : "Nueva mesa"}
+          </DialogTitle>
         </DialogHeader>
         <form onSubmit={submit} className="grid gap-4" noValidate>
           <div className="grid grid-cols-2 gap-4">
@@ -221,7 +265,14 @@ function TableDialog({
               <Input id="t-name" value={name} onChange={(e) => setName(e.target.value)} />
             </Field>
             <Field label="Capacidad" htmlFor="t-cap">
-              <Input id="t-cap" type="number" min={1} max={40} value={capacity} onChange={(e) => setCapacity(e.target.value)} />
+              <Input
+                id="t-cap"
+                type="number"
+                min={1}
+                max={40}
+                value={capacity}
+                onChange={(e) => setCapacity(e.target.value)}
+              />
             </Field>
             <Field label="Forma">
               <Select value={shape} onValueChange={(v) => setShape(v as TableShape)}>
@@ -255,7 +306,9 @@ function TableDialog({
           <label className="flex items-center justify-between rounded-lg border px-3 py-2.5 text-sm">
             <span>
               Mesa activa
-              <span className="block text-xs text-muted-foreground">Las mesas inactivas no se ofrecen al reservar.</span>
+              <span className="block text-xs text-muted-foreground">
+                Las mesas inactivas no se ofrecen al reservar.
+              </span>
             </span>
             <Switch checked={active} onCheckedChange={setActive} />
           </label>

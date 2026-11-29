@@ -22,34 +22,27 @@ import type { Role } from "@/lib/domain/types";
 
 const ROLES: Role[] = ["propietario", "administrador", "empleado"];
 
-const schema = z.object({
-  name: z.string().trim().min(1, "Indica el nombre").max(120),
-  email: z.string().trim().email("Correo no válido").max(160),
-});
+const schema = z.string().trim().email("Correo no válido").max(160);
 
 export function TeamManager() {
-  const { employees, actions } = useWorkspace();
-  const [name, setName] = useState("");
+  const { team, actions } = useWorkspace();
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<Role>("empleado");
-  const [errors, setErrors] = useState<{ name?: string; email?: string }>({});
+  const [error, setError] = useState("");
 
   async function invite(e: React.FormEvent) {
     e.preventDefault();
-    const parsed = schema.safeParse({ name, email });
+    const parsed = schema.safeParse(email);
     if (!parsed.success) {
-      const next: { name?: string; email?: string } = {};
-      for (const i of parsed.error.issues) next[i.path[0] as "name" | "email"] ??= i.message;
-      setErrors(next);
+      setError(parsed.error.issues[0]?.message ?? "Correo no válido");
       return;
     }
-    if (employees.some((x) => x.email.toLowerCase() === parsed.data.email.toLowerCase())) {
-      setErrors({ email: "Esta persona ya está en el equipo" });
+    if (team.some((member) => member.email.toLowerCase() === parsed.data.toLowerCase())) {
+      setError("Esta persona ya está en el equipo");
       return;
     }
-    setErrors({});
-    await actions.saveEmployee({ ...parsed.data, role, status: "invitado" });
-    setName("");
+    setError("");
+    await actions.addMember(parsed.data, role);
     setEmail("");
     toast.success("Miembro añadido al equipo");
   }
@@ -59,22 +52,31 @@ export function TeamManager() {
       <section className="surface overflow-hidden">
         <div className="border-b p-6">
           <h2 className="font-medium">Equipo</h2>
-          <p className="text-sm text-muted-foreground">Personas con acceso a este restaurante y su rol.</p>
+          <p className="text-sm text-muted-foreground">
+            Personas con acceso a este restaurante y su rol.
+          </p>
           <div className="mt-4 flex gap-2 rounded-lg bg-pending-soft px-3 py-2.5 text-xs text-pending">
             <Info className="mt-0.5 size-4 shrink-0" />
             <p>
-              Las invitaciones por correo y el acceso con contraseña se activarán al conectar la base de datos. Por ahora el
-              equipo queda registrado como pendiente.
+              La persona debe crear primero su cuenta en Piloto con este correo. Después podrás
+              añadirla y asignarle un rol.
             </p>
           </div>
         </div>
 
-        <form onSubmit={invite} className="grid gap-3 border-b bg-muted/30 p-6 md:grid-cols-[1fr_1fr_11rem_auto] md:items-start" noValidate>
-          <Field label="Nombre" htmlFor="e-name" error={errors.name}>
-            <Input id="e-name" value={name} onChange={(e) => setName(e.target.value)} className="bg-card" />
-          </Field>
-          <Field label="Correo" htmlFor="e-email" error={errors.email}>
-            <Input id="e-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="bg-card" />
+        <form
+          onSubmit={invite}
+          className="grid gap-3 border-b bg-muted/30 p-6 md:grid-cols-[1fr_11rem_auto] md:items-start"
+          noValidate
+        >
+          <Field label="Correo de una cuenta Piloto" htmlFor="e-email" error={error}>
+            <Input
+              id="e-email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="bg-card"
+            />
           </Field>
           <Field label="Rol">
             <Select value={role} onValueChange={(v) => setRole(v as Role)}>
@@ -95,22 +97,30 @@ export function TeamManager() {
           </Button>
         </form>
 
-        {employees.length === 0 ? (
-          <EmptyState icon={Users} title="Aún no hay nadie en el equipo" description="Añade a propietarios, administradores y empleados." compact />
+        {team.length === 0 ? (
+          <EmptyState
+            icon={Users}
+            title="Aún no hay nadie en el equipo"
+            description="Añade a propietarios, administradores y empleados."
+            compact
+          />
         ) : (
           <ul className="divide-y">
-            {employees.map((emp) => (
-              <li key={emp.id} className="flex flex-wrap items-center gap-3 px-6 py-3.5">
+            {team.map((member) => (
+              <li key={member.id} className="flex flex-wrap items-center gap-3 px-6 py-3.5">
                 <span className="flex size-9 items-center justify-center rounded-full bg-primary-soft text-xs font-semibold text-primary">
-                  {initials(emp.name)}
+                  {initials(member.email)}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium">{emp.name}</p>
+                  <p className="truncate font-medium">{member.email}</p>
                   <p className="truncate text-xs text-muted-foreground">
-                    {emp.email} · {emp.status === "invitado" ? "Pendiente de acceso" : "Activo"}
+                    {member.lastSignInAt ? "Activo" : "Sin iniciar sesión"}
                   </p>
                 </div>
-                <Select value={emp.role} onValueChange={(v) => actions.saveEmployee({ ...emp, role: v as Role })}>
+                <Select
+                  value={member.role}
+                  onValueChange={(v) => actions.setMemberRole(member.id, v as Role)}
+                >
                   <SelectTrigger className="h-8 w-40">
                     <SelectValue />
                   </SelectTrigger>
@@ -125,9 +135,9 @@ export function TeamManager() {
                 <Button
                   size="icon"
                   variant="ghost-destructive"
-                  aria-label={`Quitar a ${emp.name}`}
+                  aria-label={`Quitar a ${member.email}`}
                   onClick={async () => {
-                    await actions.deleteEmployee(emp.id);
+                    await actions.removeMember(member.id);
                     toast("Miembro eliminado");
                   }}
                 >
@@ -142,7 +152,9 @@ export function TeamManager() {
       <section className="surface overflow-hidden">
         <div className="border-b p-6">
           <h2 className="font-medium">Permisos por rol</h2>
-          <p className="text-sm text-muted-foreground">Qué puede hacer cada rol dentro del restaurante.</p>
+          <p className="text-sm text-muted-foreground">
+            Qué puede hacer cada rol dentro del restaurante.
+          </p>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[34rem] text-sm">
@@ -165,7 +177,10 @@ export function TeamManager() {
                       {ROLE_PERMISSIONS[r].includes(p) ? (
                         <Check className="mx-auto size-4 text-primary" aria-label="Sí" />
                       ) : (
-                        <Minus className="mx-auto size-4 text-muted-foreground/50" aria-label="No" />
+                        <Minus
+                          className="mx-auto size-4 text-muted-foreground/50"
+                          aria-label="No"
+                        />
                       )}
                     </td>
                   ))}

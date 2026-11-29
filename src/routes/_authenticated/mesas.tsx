@@ -6,10 +6,19 @@ import { toast } from "sonner";
 import { EmptyState } from "@/components/common/empty-state";
 import { ReservationStatusBadge, TableStatusBadge } from "@/components/common/status-badge";
 import { Page, PageHeader, WorkspaceGate } from "@/components/layout/page";
-import { ReservationDialog, type ReservationDefaults } from "@/components/reservations/reservation-dialog";
+import {
+  ReservationDialog,
+  type ReservationDefaults,
+} from "@/components/reservations/reservation-dialog";
 import { TableShape } from "@/components/tables/table-shape";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { useWorkspace } from "@/lib/data/piloto-store";
 import { byTime, customerName, indexById } from "@/lib/data/selectors";
 import { nowTimeIn } from "@/lib/domain/dates";
@@ -22,9 +31,15 @@ export const Route = createFileRoute("/_authenticated/mesas")({
   head: () => ({
     meta: [
       { title: "Plano de mesas — Piloto" },
-      { name: "description", content: "Plano de sala por zonas con el estado de cada mesa: libre, ocupada o reservada." },
+      {
+        name: "description",
+        content: "Plano de sala por zonas con el estado de cada mesa: libre, ocupada o reservada.",
+      },
       { property: "og:title", content: "Plano de mesas — Piloto" },
-      { property: "og:description", content: "Visualiza la sala y el estado de cada mesa en tiempo real." },
+      {
+        property: "og:description",
+        content: "Visualiza la sala y el estado de cada mesa en tiempo real.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -150,7 +165,8 @@ function MesasPage() {
                 <h2 className="font-display text-2xl">{z.name}</h2>
                 <p className="text-xs text-muted-foreground">
                   {tables.filter((t) => t.zoneId === z.id).length} mesas ·{" "}
-                  {tables.filter((t) => t.zoneId === z.id).reduce((s, t) => s + t.capacity, 0)} plazas
+                  {tables.filter((t) => t.zoneId === z.id).reduce((s, t) => s + t.capacity, 0)}{" "}
+                  plazas
                 </p>
               </div>
               <div className="floor-grid flex min-h-44 flex-wrap content-start items-center justify-center gap-4 p-6 sm:justify-start sm:gap-6 sm:p-8">
@@ -161,7 +177,9 @@ function MesasPage() {
                 ) : (
                   zt.map((t) => {
                     const st = statusOf(t.id);
-                    const next = todayAt(t.id).find((r) => r.status === "confirmada" || r.status === "pendiente");
+                    const next = todayAt(t.id).find(
+                      (r) => r.status === "confirmada" || r.status === "pendiente",
+                    );
                     return (
                       <TableShape
                         key={t.id}
@@ -186,7 +204,9 @@ function MesasPage() {
             <>
               <SheetHeader className="text-left">
                 <p className="eyebrow">{zones.find((z) => z.id === selected.zoneId)?.name}</p>
-                <SheetTitle className="font-display text-4xl font-normal">{selected.name}</SheetTitle>
+                <SheetTitle className="font-display text-4xl font-normal">
+                  {selected.name}
+                </SheetTitle>
                 <SheetDescription className="flex flex-wrap items-center gap-2">
                   <TableStatusBadge status={statusOf(selected.id)} />
                   <span className="inline-flex items-center gap-1">
@@ -203,7 +223,13 @@ function MesasPage() {
                     setDialog({
                       open: true,
                       reservation: null,
-                      defaults: { date: today, time: nowTimeIn(restaurant.timezone), tableId: selected.id, status: "sentada", channel: "presencial" },
+                      defaults: {
+                        date: today,
+                        time: nowTimeIn(restaurant.timezone),
+                        tableId: selected.id,
+                        status: "sentada",
+                        channel: "presencial",
+                      },
                     })
                   }
                 >
@@ -211,7 +237,13 @@ function MesasPage() {
                 </Button>
                 <Button
                   variant="outline"
-                  onClick={() => setDialog({ open: true, reservation: null, defaults: { date: today, tableId: selected.id } })}
+                  onClick={() =>
+                    setDialog({
+                      open: true,
+                      reservation: null,
+                      defaults: { date: today, tableId: selected.id },
+                    })
+                  }
                 >
                   <CalendarPlus /> Reservar
                 </Button>
@@ -237,7 +269,9 @@ function MesasPage() {
                               <span className="mr-2 font-mono tabular">{r.time}</span>
                               {customerName(r.customerId, customerMap)}
                             </p>
-                            <p className="text-xs text-muted-foreground">{r.partySize} comensales</p>
+                            <p className="text-xs text-muted-foreground">
+                              {r.partySize} comensales
+                            </p>
                           </button>
                           <ReservationStatusBadge status={r.status} />
                         </div>

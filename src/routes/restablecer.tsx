@@ -72,10 +72,22 @@ function ResetPage() {
       ) : (
         <form onSubmit={submit} className="mt-8 grid gap-4" noValidate>
           <Field label="Nueva contraseña" htmlFor="n-pass">
-            <Input id="n-pass" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+            <Input
+              id="n-pass"
+              type="password"
+              autoComplete="new-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
           </Field>
           <Field label="Repite la contraseña" htmlFor="n-pass2">
-            <Input id="n-pass2" type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+            <Input
+              id="n-pass2"
+              type="password"
+              autoComplete="new-password"
+              value={confirm}
+              onChange={(e) => setConfirm(e.target.value)}
+            />
           </Field>
           {error && <p className="text-sm text-destructive">{error}</p>}
           <Button type="submit" size="lg" disabled={busy || !ready}>

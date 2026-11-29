@@ -19,7 +19,10 @@ export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
       { title: "Entrar — Piloto" },
-      { name: "description", content: "Accede a Piloto para gestionar las reservas, mesas y clientes de tu restaurante." },
+      {
+        name: "description",
+        content: "Accede a Piloto para gestionar las reservas, mesas y clientes de tu restaurante.",
+      },
       { property: "og:title", content: "Entrar — Piloto" },
       { property: "og:description", content: "Gestión inteligente para restaurantes." },
       { property: "og:type", content: "website" },
@@ -107,7 +110,14 @@ function AuthPage() {
               ? `Hemos enviado un enlace de confirmación a ${email}. Ábrelo para activar tu cuenta.`
               : `Si existe una cuenta con ${email}, recibirás un enlace para crear una nueva contraseña.`}
           </p>
-          <Button variant="outline" className="mt-8" onClick={() => { setSent(null); setMode("entrar"); }}>
+          <Button
+            variant="outline"
+            className="mt-8"
+            onClick={() => {
+              setSent(null);
+              setMode("entrar");
+            }}
+          >
             Volver a entrar
           </Button>
         </div>
@@ -129,10 +139,16 @@ function AuthPage() {
             <button
               key={m}
               type="button"
-              onClick={() => { setMode(m); setError(""); setFieldErrors({}); }}
+              onClick={() => {
+                setMode(m);
+                setError("");
+                setFieldErrors({});
+              }}
               className={cn(
                 "flex-1 rounded-md px-3 py-1.5 text-sm transition-colors",
-                mode === m ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
+                mode === m
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:text-foreground",
               )}
             >
               {m === "entrar" ? "Entrar" : "Crear cuenta"}
@@ -145,7 +161,13 @@ function AuthPage() {
 
       <form onSubmit={submit} className="grid gap-4" noValidate>
         <Field label="Correo" htmlFor="a-email" error={fieldErrors.email}>
-          <Input id="a-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+          <Input
+            id="a-email"
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
         </Field>
         {mode !== "recuperar" && (
           <Field
@@ -171,11 +193,25 @@ function AuthPage() {
 
       <div className="mt-6 text-center text-sm">
         {mode === "entrar" ? (
-          <button type="button" className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline" onClick={() => { setMode("recuperar"); setError(""); }}>
+          <button
+            type="button"
+            className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+            onClick={() => {
+              setMode("recuperar");
+              setError("");
+            }}
+          >
             ¿Has olvidado tu contraseña?
           </button>
         ) : mode === "recuperar" ? (
-          <button type="button" className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline" onClick={() => { setMode("entrar"); setError(""); }}>
+          <button
+            type="button"
+            className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+            onClick={() => {
+              setMode("entrar");
+              setError("");
+            }}
+          >
             Volver a entrar
           </button>
         ) : null}

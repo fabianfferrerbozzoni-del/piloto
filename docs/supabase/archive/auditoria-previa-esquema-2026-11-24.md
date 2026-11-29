@@ -6,11 +6,11 @@ Solo es un plan. No se ha ejecutado nada que cambie la base de datos: únicament
 
 ### 1.1 Permisos de PostgreSQL (GRANT)
 
-| Rol | SELECT / INSERT / UPDATE / DELETE | TRUNCATE / REFERENCES / TRIGGER / MAINTAIN |
-|---|---|---|
-| anon | ninguno, en las 8 tablas | **sí, en las 8 tablas** |
-| authenticated | ninguno, en las 8 tablas | **sí, en las 8 tablas** |
-| service_role | ninguno, en las 8 tablas | sí |
+| Rol           | SELECT / INSERT / UPDATE / DELETE | TRUNCATE / REFERENCES / TRIGGER / MAINTAIN |
+| ------------- | --------------------------------- | ------------------------------------------ |
+| anon          | ninguno, en las 8 tablas          | **sí, en las 8 tablas**                    |
+| authenticated | ninguno, en las 8 tablas          | **sí, en las 8 tablas**                    |
+| service_role  | ninguno, en las 8 tablas          | sí                                         |
 
 - Uso del esquema `public`: concedido a los tres roles.
 - Privilegios por defecto del rol `postgres`: cada tabla nueva da `TRUNCATE/REFERENCES/TRIGGER/MAINTAIN` a anon y authenticated. De ahí viene lo anterior.
@@ -23,14 +23,14 @@ Solo es un plan. No se ha ejecutado nada que cambie la base de datos: únicament
 
 RLS está activado en las 8 tablas (sin FORCE; el dueño `postgres` las salta, que es lo que usan los triggers).
 
-| Tabla | Leer | Crear | Editar | Borrar |
-|---|---|---|---|---|
-| restaurants | miembros | **nadie** | owner/admin | nadie |
-| restaurant_members | la propia fila, o owner/admin del restaurante | **nadie** | **nadie** | **nadie** |
-| customers | miembros | miembros | miembros | miembros |
-| reservations | miembros | miembros | miembros | miembros |
-| reservation_tables | miembros (mesa y reserva del mismo restaurante) | miembros (ídem) | nadie | miembros |
-| zones / tables / opening_hours | miembros | owner/admin | owner/admin | owner/admin |
+| Tabla                          | Leer                                            | Crear           | Editar      | Borrar      |
+| ------------------------------ | ----------------------------------------------- | --------------- | ----------- | ----------- |
+| restaurants                    | miembros                                        | **nadie**       | owner/admin | nadie       |
+| restaurant_members             | la propia fila, o owner/admin del restaurante   | **nadie**       | **nadie**   | **nadie**   |
+| customers                      | miembros                                        | miembros        | miembros    | miembros    |
+| reservations                   | miembros                                        | miembros        | miembros    | miembros    |
+| reservation_tables             | miembros (mesa y reserva del mismo restaurante) | miembros (ídem) | nadie       | miembros    |
+| zones / tables / opening_hours | miembros                                        | owner/admin     | owner/admin | owner/admin |
 
 - `is_restaurant_member(id)` / `is_restaurant_admin(id)`: SECURITY DEFINER, `search_path=''`, usan `auth.uid()`; admin = rol `owner` o `admin`. Están bien hechas y evitan la recursión de RLS.
 - `sync_reservation_allocations` (trigger AFTER en reservations): crea, mueve o quita la fila en `reservation_tables` cuando cambia `table_id`, y copia fecha, horas y estado.
@@ -61,60 +61,69 @@ Cuando se den los GRANT, sí para leer y escribir filas: toda regla filtra por p
 La app mantiene sus valores en español y la traducción se hace en una única capa de conversión.
 
 **Reservas: estado** (`pending, confirmed, cancelled, completed, no_show`)
-| App | BD |
-|---|---|
-| pendiente | pending |
-| confirmada | confirmed |
-| cancelada | cancelled |
-| completada | completed |
-| no_presentada | no_show |
+
+| App                   | BD                                                  |
+| --------------------- | --------------------------------------------------- |
+| pendiente             | pending                                             |
+| confirmada            | confirmed                                           |
+| cancelada             | cancelled                                           |
+| completada            | completed                                           |
+| no_presentada         | no_show                                             |
 | **sentada (En mesa)** | **no existe**. Propuesta: añadir `seated` (ver 3.5) |
 
 Sin `seated`, el plano no podría distinguir "ocupada" de "reservada".
 
 **Reservas: canal** (`manual, phone, whatsapp, web, other`)
-| App | BD |
-|---|---|
-| telefono | phone |
-| whatsapp | whatsapp |
-| web | web |
-| presencial | manual |
+
+| App               | BD                           |
+| ----------------- | ---------------------------- |
+| telefono          | phone                        |
+| whatsapp          | whatsapp                     |
+| web               | web                          |
+| presencial        | manual                       |
 | email, plataforma | other (se pierde el detalle) |
 
 Opcional: ampliar con `walk_in`, `email` y `platform`.
 
 **Reservas: horas.** La app guarda hora y duración; la BD guarda `start_time` y `end_time`, con `end_time = start_time + duración`.
+
 - ⚠ La restricción `end_time > start_time` impide reservas que pasen de medianoche (23:30 + 90 min). Propuesta inicial: limitar el fin a 23:59 y avisar en el formulario.
 
 **Roles**
-| App | BD |
-|---|---|
-| propietario | owner |
+
+| App           | BD    |
+| ------------- | ----- |
+| propietario   | owner |
 | administrador | admin |
-| empleado | staff |
+| empleado      | staff |
 
 Los permisos actuales de la app (`ROLE_PERMISSIONS`) coinciden con las reglas RLS. La única diferencia: en la BD un admin puede editar los datos del restaurante, igual que en la app.
 
 **Restaurantes**
+
 - `name`, `phone`, `email`, `address` coinciden.
 - `timezone` (Europe/Madrid) se usará para calcular "hoy".
 - Ciudad y web no existen: se quitan del formulario (la ciudad va dentro de la dirección).
 - La duración habitual no existe: constante de 90 min en la app, o columna nueva (3.5).
 
 **Zonas**
+
 - No hay orden: se ordenan por nombre.
 - El nombre es único por restaurante: se mostrará "Ya existe una zona con ese nombre".
 
 **Mesas**
+
 - No hay forma: se deduce de la capacidad (hasta 2 redonda, de 3 a 4 cuadrada, más de 4 rectangular), o columna nueva (3.5).
 - `zone_id` puede ser nulo: el plano mostrará un grupo "Sin zona".
 
 **Clientes**
+
 - `phone` y `email` pueden ser nulos.
 - **No hay notas**, y el documento de PILOTO las exige. Propuesta: añadir `notes` (3.5).
 - Deduplicación por teléfono en la app; opcionalmente, índice único parcial.
 
 **Horarios**
+
 - No hay restricción de unicidad por día, así que **cada turno es una fila**: comida y cena son dos filas del mismo `weekday`.
 - Día cerrado: una fila con `closed=true` (horas obligatorias, se guardan como 00:00–00:01) o ninguna fila. Propuesta: ninguna fila significa cerrado.
 - Convención de `weekday`: propuesta **0 = lunes … 6 = domingo**, como la app, documentada con COMMENT.
@@ -234,6 +243,7 @@ grant  execute on function public.create_restaurant(text, text, text, text, text
 ### 3.4 Gestión del equipo (necesario para Configuración › Equipo)
 
 Reglas:
+
 - Un owner gestiona a todos.
 - Un admin solo gestiona `staff` y no puede ascender a nadie a admin ni a owner.
 - Nunca se puede quedar un restaurante sin owner.
@@ -302,6 +312,7 @@ grant  execute on function public.list_restaurant_team(uuid), public.set_member_
 ```
 
 **Añadir miembros**: función de servidor de la app (no SQL):
+
 1. Verifica la sesión del usuario.
 2. Comprueba `is_restaurant_admin` con el cliente del propio usuario y que su rol permite el rol pedido.
 3. Con `service_role`, invita por correo (`auth.admin.inviteUserByEmail`) o localiza al usuario existente.
@@ -345,10 +356,12 @@ Las funciones sin usar `check_reservation_*_availability` también comparan solo
 ## 4. Comprobación de aislamiento (tras aplicar 3.1–3.3)
 
 Script de prueba en una transacción que se deshace al final:
+
 - Dos usuarios de prueba, A y B, con un restaurante cada uno creado con `create_restaurant`.
 - Se simula a cada usuario con `set local role authenticated` y `set local request.jwt.claims`.
 
 Comprobaciones:
+
 1. A lee 0 filas del restaurante de B en las 8 tablas.
 2. A no puede insertar reservas, clientes ni zonas en el restaurante de B (error RLS).
 3. A no puede asignar a su reserva un cliente de B (error del trigger 3.2).

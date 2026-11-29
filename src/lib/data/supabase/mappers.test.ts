@@ -77,7 +77,9 @@ describe("opening hours", () => {
   });
 
   it("writes no rows for closed days", () => {
-    const rows = hoursToShiftRows([{ weekday: 2, closed: true, shifts: [{ start: "13:00", end: "16:00" }] }]);
+    const rows = hoursToShiftRows([
+      { weekday: 2, closed: true, shifts: [{ start: "13:00", end: "16:00" }] },
+    ]);
     expect(rows).toEqual([]);
   });
 });

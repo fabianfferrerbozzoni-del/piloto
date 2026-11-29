@@ -20,11 +20,15 @@ type Tab = (typeof TABS)[number]["id"];
 const isTab = (v: unknown): v is Tab => TABS.some((t) => t.id === v);
 
 export const Route = createFileRoute("/_authenticated/configuracion")({
-  validateSearch: (s: Record<string, unknown>): { tab?: Tab } => (isTab(s["tab"]) ? { tab: s["tab"] } : {}),
+  validateSearch: (s: Record<string, unknown>): { tab?: Tab } =>
+    isTab(s["tab"]) ? { tab: s["tab"] } : {},
   head: () => ({
     meta: [
       { title: "Configuración — Piloto" },
-      { name: "description", content: "Datos del restaurante, horarios, zonas y mesas, equipo y permisos." },
+      {
+        name: "description",
+        content: "Datos del restaurante, horarios, zonas y mesas, equipo y permisos.",
+      },
       { property: "og:title", content: "Configuración — Piloto" },
       { property: "og:description", content: "Ajusta tu restaurante: horarios, sala y equipo." },
       { property: "og:type", content: "website" },
@@ -44,9 +48,16 @@ function ConfiguracionPage() {
 
   return (
     <Page>
-      <PageHeader eyebrow="Ajustes" title="Configuración" description="Todo lo que define cómo funciona tu restaurante en Piloto." />
+      <PageHeader
+        eyebrow="Ajustes"
+        title="Configuración"
+        description="Todo lo que define cómo funciona tu restaurante en Piloto."
+      />
       <div className="grid gap-6 lg:grid-cols-[13rem_1fr]">
-        <nav className="-mx-4 flex gap-1 overflow-x-auto px-4 sm:mx-0 sm:px-0 lg:flex-col" aria-label="Secciones de configuración">
+        <nav
+          className="-mx-4 flex gap-1 overflow-x-auto px-4 sm:mx-0 sm:px-0 lg:flex-col"
+          aria-label="Secciones de configuración"
+        >
           {TABS.map((t) => (
             <button
               key={t.id}

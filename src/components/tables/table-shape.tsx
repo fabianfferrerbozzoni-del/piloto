@@ -34,13 +34,19 @@ export function TableShape({
     const R = width / 2 + 7;
     for (let i = 0; i < cap; i++) {
       const a = (i / cap) * Math.PI * 2 - Math.PI / 2;
-      chairs.push({ x: width / 2 + pad + Math.cos(a) * R, y: height / 2 + pad + Math.sin(a) * R, r: (a * 180) / Math.PI + 90 });
+      chairs.push({
+        x: width / 2 + pad + Math.cos(a) * R,
+        y: height / 2 + pad + Math.sin(a) * R,
+        r: (a * 180) / Math.PI + 90,
+      });
     }
   } else {
     const top = Math.ceil(cap / 2);
     const bottom = cap - top;
-    for (let i = 0; i < top; i++) chairs.push({ x: pad + ((i + 0.5) * width) / top, y: pad - 7, r: 0 });
-    for (let i = 0; i < bottom; i++) chairs.push({ x: pad + ((i + 0.5) * width) / bottom, y: pad + height + 7, r: 0 });
+    for (let i = 0; i < top; i++)
+      chairs.push({ x: pad + ((i + 0.5) * width) / top, y: pad - 7, r: 0 });
+    for (let i = 0; i < bottom; i++)
+      chairs.push({ x: pad + ((i + 0.5) * width) / bottom, y: pad + height + 7, r: 0 });
   }
 
   return (
@@ -58,7 +64,10 @@ export function TableShape({
       {chairs.map((c, i) => (
         <span
           key={i}
-          className={cn("absolute h-2 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full", style.chair)}
+          className={cn(
+            "absolute h-2 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full",
+            style.chair,
+          )}
           style={{ left: c.x, top: c.y, transform: `translate(-50%, -50%) rotate(${c.r}deg)` }}
         />
       ))}

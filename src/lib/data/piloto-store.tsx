@@ -110,7 +110,11 @@ function buildActions(repo: PilotoRepository, set: SetData, get: () => Workspace
       }),
     saveTable: (input: Omit<DiningTable, "id" | "restaurantId"> & { id?: string }) =>
       guarded(async () => {
-        const table = await repo.saveTable({ ...input, id: input.id ?? newId(), restaurantId: rid() });
+        const table = await repo.saveTable({
+          ...input,
+          id: input.id ?? newId(),
+          restaurantId: rid(),
+        });
         set((d) => ({ ...d, tables: replaceIn(d.tables, table) }));
         return table;
       }),
@@ -142,7 +146,9 @@ function buildActions(repo: PilotoRepository, set: SetData, get: () => Workspace
         set((d) => ({
           ...d,
           customers: d.customers.filter((c) => c.id !== id),
-          reservations: d.reservations.map((r) => (r.customerId === id ? { ...r, customerId: "" } : r)),
+          reservations: d.reservations.map((r) =>
+            r.customerId === id ? { ...r, customerId: "" } : r,
+          ),
         }));
       }),
     /** Finds a customer by phone, or creates one, and returns its id. */
@@ -236,6 +242,18 @@ export function PilotoProvider({
       cancelled = true;
     };
   }, [repository, attempt]);
+
+  useEffect(() => {
+    let refreshTimer: ReturnType<typeof setTimeout> | null = null;
+    const unsubscribe = repository.subscribeToWorkspaceChanges(() => {
+      if (refreshTimer) clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(() => setAttempt((n) => n + 1), 150);
+    });
+    return () => {
+      if (refreshTimer) clearTimeout(refreshTimer);
+      unsubscribe();
+    };
+  }, [repository]);
 
   const timezone = data?.restaurant.timezone;
   useEffect(() => {

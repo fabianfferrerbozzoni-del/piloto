@@ -35,7 +35,9 @@ function must<T>(res: { data: T | null; error: unknown }): T {
   return res.data as T;
 }
 
-async function fetchAll<T>(page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>) {
+async function fetchAll<T>(
+  page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>,
+) {
   const out: T[] = [];
   for (let from = 0; ; from += PAGE) {
     const rows = must(await page(from, from + PAGE - 1));
@@ -66,6 +68,26 @@ export function createSupabaseRepository(
   }
 
   return {
+    subscribeToWorkspaceChanges(onChange) {
+      const channel = supabase
+        .channel(`piloto-workspace-${restaurantId}`)
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "reservations", filter: `restaurant_id=eq.${restaurantId}` },
+          onChange,
+        )
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "customers", filter: `restaurant_id=eq.${restaurantId}` },
+          onChange,
+        )
+        .subscribe();
+
+      return () => {
+        void supabase.removeChannel(channel);
+      };
+    },
+
     async load(): Promise<WorkspaceData> {
       const now = new Date();
       const from = toISODate(new Date(now.getTime() - PAST_DAYS * 86_400_000));
@@ -76,7 +98,12 @@ export function createSupabaseRepository(
         supabase.from("zones").select("*").eq("restaurant_id", restaurantId).then(must),
         supabase.from("tables").select("*").eq("restaurant_id", restaurantId).then(must),
         fetchAll((a, b) =>
-          supabase.from("customers").select("*").eq("restaurant_id", restaurantId).order("id").range(a, b),
+          supabase
+            .from("customers")
+            .select("*")
+            .eq("restaurant_id", restaurantId)
+            .order("id")
+            .range(a, b),
         ),
         fetchAll((a, b) =>
           supabase
@@ -104,14 +131,14 @@ export function createSupabaseRepository(
     },
 
     async updateRestaurant(patch) {
-      const row = must(
-        await supabase
-          .from("restaurants")
-          .update(restaurantPatchToRow(patch))
-          .eq("id", restaurantId)
-          .select()
-          .single(),
-      );
+      const { data: row, error } = await supabase
+        .from("restaurants")
+        .update(restaurantPatchToRow(patch))
+        .eq("id", restaurantId)
+        .select()
+        .single();
+      if (error) throw error;
+      if (!row) throw new Error("No se encontró el restaurante o no tienes permiso para editarlo.");
       return restaurantFromRow(row);
     },
 
@@ -126,16 +153,22 @@ export function createSupabaseRepository(
     },
 
     async saveZone(zone) {
-      return zoneFromRow(must(await supabase.from("zones").upsert(zoneToRow(zone)).select().single()));
+      return zoneFromRow(
+        must(await supabase.from("zones").upsert(zoneToRow(zone)).select().single()),
+      );
     },
     async deleteZone(id) {
       // Tables of a deleted zone are removed with it, as the app warns before deleting.
-      must(await supabase.from("tables").delete().eq("zone_id", id).eq("restaurant_id", restaurantId));
+      must(
+        await supabase.from("tables").delete().eq("zone_id", id).eq("restaurant_id", restaurantId),
+      );
       must(await supabase.from("zones").delete().eq("id", id).eq("restaurant_id", restaurantId));
     },
 
     async saveTable(table) {
-      return tableFromRow(must(await supabase.from("tables").upsert(tableToRow(table)).select().single()));
+      return tableFromRow(
+        must(await supabase.from("tables").upsert(tableToRow(table)).select().single()),
+      );
     },
     async deleteTable(id) {
       must(await supabase.from("tables").delete().eq("id", id).eq("restaurant_id", restaurantId));
@@ -147,16 +180,26 @@ export function createSupabaseRepository(
       );
     },
     async deleteCustomer(id) {
-      must(await supabase.from("customers").delete().eq("id", id).eq("restaurant_id", restaurantId));
+      must(
+        await supabase.from("customers").delete().eq("id", id).eq("restaurant_id", restaurantId),
+      );
     },
 
     async saveReservation(reservation) {
       return reservationFromRow(
-        must(await supabase.from("reservations").upsert(reservationToRow(reservation)).select().single()),
+        must(
+          await supabase
+            .from("reservations")
+            .upsert(reservationToRow(reservation))
+            .select()
+            .single(),
+        ),
       );
     },
     async deleteReservation(id) {
-      must(await supabase.from("reservations").delete().eq("id", id).eq("restaurant_id", restaurantId));
+      must(
+        await supabase.from("reservations").delete().eq("id", id).eq("restaurant_id", restaurantId),
+      );
     },
 
     async listTeam() {
@@ -173,7 +216,9 @@ export function createSupabaseRepository(
       return loadTeam();
     },
     async setMemberRole(memberId, memberRole) {
-      must(await supabase.rpc("set_member_role", { _member: memberId, _role: roleToDb(memberRole) }));
+      must(
+        await supabase.rpc("set_member_role", { _member: memberId, _role: roleToDb(memberRole) }),
+      );
       return loadTeam();
     },
     async removeMember(memberId) {

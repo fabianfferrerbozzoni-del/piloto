@@ -7,21 +7,10 @@
 export type Role = "propietario" | "administrador" | "empleado";
 
 export type ReservationStatus =
-  | "pendiente"
-  | "confirmada"
-  | "sentada"
-  | "completada"
-  | "cancelada"
-  | "no_presentada";
+  "pendiente" | "confirmada" | "sentada" | "completada" | "cancelada" | "no_presentada";
 
 export type ReservationChannel =
-  | "telefono"
-  | "web"
-  | "presencial"
-  | "whatsapp"
-  | "email"
-  | "plataforma"
-  | "otro";
+  "telefono" | "web" | "presencial" | "whatsapp" | "email" | "plataforma" | "otro";
 
 export type TableShape = "redonda" | "cuadrada" | "rectangular";
 

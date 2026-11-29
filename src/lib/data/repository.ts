@@ -17,6 +17,7 @@ import type {
  */
 export interface PilotoRepository {
   load(): Promise<WorkspaceData>;
+  subscribeToWorkspaceChanges(onChange: () => void): () => void;
 
   updateRestaurant(patch: Partial<Omit<Restaurant, "id" | "createdAt">>): Promise<Restaurant>;
   saveHours(hours: OpeningDay[]): Promise<OpeningDay[]>;
