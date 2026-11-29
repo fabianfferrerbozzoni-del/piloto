@@ -43,6 +43,7 @@ const CHANNEL_TO_DB: Record<ReservationChannel, string> = {
   telefono: "phone",
   web: "web",
   whatsapp: "whatsapp",
+  telegram: "telegram",
   presencial: "walk_in",
   email: "email",
   plataforma: "platform",
@@ -53,6 +54,7 @@ const CHANNEL_FROM_DB: Record<string, ReservationChannel> = {
   phone: "telefono",
   web: "web",
   whatsapp: "whatsapp",
+  telegram: "telegram",
   walk_in: "presencial",
   email: "email",
   platform: "plataforma",
@@ -62,6 +64,16 @@ const CHANNEL_FROM_DB: Record<string, ReservationChannel> = {
 
 export const channelToDb = (c: ReservationChannel): string => CHANNEL_TO_DB[c];
 export const channelFromDb = (c: string): ReservationChannel => CHANNEL_FROM_DB[c] ?? "otro";
+
+/**
+ * Database `source` to write for a reservation. When the channel still matches the
+ * stored source (e.g. "telegram", or legacy "manual" shown as Otro), the original
+ * value is kept so editing from the web never changes where a reservation came from.
+ */
+export function sourceToDb(r: Pick<Reservation, "channel" | "source">): string {
+  if (r.source && channelFromDb(r.source) === r.channel) return r.source;
+  return channelToDb(r.channel);
+}
 
 const ROLE_TO_DB: Record<Role, string> = {
   propietario: "owner",
@@ -193,6 +205,7 @@ export function reservationFromRow(r: ReservationRow): Reservation {
     tableId: r.table_id,
     status: statusFromDb(r.status),
     channel: channelFromDb(r.source),
+    source: r.source,
     notes: r.notes ?? "",
     createdAt: r.created_at,
     updatedAt: r.created_at,
@@ -209,7 +222,7 @@ export const reservationToRow = (r: Reservation): Tables["reservations"]["Insert
   party_size: r.partySize,
   table_id: r.tableId,
   status: statusToDb(r.status),
-  source: channelToDb(r.channel),
+  source: sourceToDb(r),
   notes: r.notes || null,
 });
 

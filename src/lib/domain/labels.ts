@@ -14,6 +14,7 @@ export const CHANNEL_LABEL: Record<ReservationChannel, string> = {
   web: "Web",
   presencial: "Presencial",
   whatsapp: "WhatsApp",
+  telegram: "Telegram",
   email: "Correo",
   plataforma: "Plataforma externa",
   otro: "Otro",

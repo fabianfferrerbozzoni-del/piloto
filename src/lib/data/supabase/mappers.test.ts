@@ -8,10 +8,14 @@ import {
   hoursFromRows,
   hoursToShiftRows,
   roleFromDb,
+  reservationFromRow,
+  reservationToRow,
   roleToDb,
+  sourceToDb,
   statusFromDb,
   statusToDb,
   type OpeningHoursRow,
+  type ReservationRow,
 } from "./mappers";
 
 describe("reservation status mapping", () => {
@@ -34,6 +38,39 @@ describe("reservation channel mapping", () => {
 
   it("reads legacy 'manual' reservations as Otro", () => {
     expect(channelFromDb("manual")).toBe("otro");
+  });
+
+  it("reads Telegram reservations as Telegram", () => {
+    expect(channelFromDb("telegram")).toBe("telegram");
+  });
+
+  it("keeps the stored source when the channel was not changed", () => {
+    expect(sourceToDb({ channel: "telegram", source: "telegram" })).toBe("telegram");
+    expect(sourceToDb({ channel: "otro", source: "manual" })).toBe("manual");
+  });
+
+  it("writes the new channel when the user changes it", () => {
+    expect(sourceToDb({ channel: "telefono", source: "telegram" })).toBe("phone");
+    expect(sourceToDb({ channel: "whatsapp" })).toBe("whatsapp");
+  });
+
+  it("round-trips a Telegram reservation without changing its origin", () => {
+    const row: ReservationRow = {
+      id: "r1",
+      restaurant_id: "rest",
+      customer_id: "c1",
+      reservation_date: "2026-11-24",
+      start_time: "21:00:00",
+      end_time: "22:30:00",
+      party_size: 2,
+      table_id: "t1",
+      status: "confirmed",
+      source: "telegram",
+      notes: null,
+      created_at: "",
+    };
+    const edited = { ...reservationFromRow(row), notes: "Cumpleaños" };
+    expect(reservationToRow(edited).source).toBe("telegram");
   });
 });
 

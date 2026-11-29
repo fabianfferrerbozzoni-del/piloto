@@ -21,7 +21,7 @@ import { useWorkspace } from "@/lib/data/piloto-store";
 import { byTime, customerName, indexById, tableLabel } from "@/lib/data/selectors";
 import { formatLongDate, nowTimeIn, plural } from "@/lib/domain/dates";
 import { CHANNEL_LABEL } from "@/lib/domain/labels";
-import { getTableStatus, toMinutes } from "@/lib/domain/rules";
+import { can, canAccessSettings, getTableStatus, toMinutes } from "@/lib/domain/rules";
 import type { Reservation, ReservationChannel } from "@/lib/domain/types";
 import { cn } from "@/lib/utils";
 
@@ -112,7 +112,7 @@ function Dashboard() {
     { label: "Zonas y mesas", done: tables.length > 0, tab: "mesas" as const },
     { label: "Equipo", done: team.length > 1, tab: "equipo" as const },
   ];
-  const setupPending = role !== "empleado" && setup.some((s) => !s.done);
+  const setupPending = canAccessSettings(role) && setup.some((s) => !s.done);
 
   const openNew = () => setDialog({ open: true, reservation: null });
 
@@ -261,11 +261,13 @@ function Dashboard() {
               title="Sin mesas"
               description="Crea zonas y mesas para ver la ocupación."
               action={
-                <Button variant="outline" size="sm" asChild>
-                  <Link to="/configuracion" search={{ tab: "mesas" }}>
-                    Configurar mesas
-                  </Link>
-                </Button>
+                can(role, "configuracion.mesas") ? (
+                  <Button variant="outline" size="sm" asChild>
+                    <Link to="/configuracion" search={{ tab: "mesas" }}>
+                      Configurar mesas
+                    </Link>
+                  </Button>
+                ) : undefined
               }
               compact
             />
