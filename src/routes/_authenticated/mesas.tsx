@@ -228,7 +228,7 @@ function MesasPage() {
                         time: nowTimeIn(restaurant.timezone),
                         tableId: selected.id,
                         status: "sentada",
-                        channel: "presencial",
+                        channel: "manual",
                       },
                     })
                   }

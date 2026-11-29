@@ -39,35 +39,28 @@ const STATUS_FROM_DB: Record<string, ReservationStatus> = Object.fromEntries(
 export const statusToDb = (s: ReservationStatus): string => STATUS_TO_DB[s];
 export const statusFromDb = (s: string): ReservationStatus => STATUS_FROM_DB[s] ?? "pendiente";
 
+/** Only values accepted by the production check on `reservations.source`. */
 const CHANNEL_TO_DB: Record<ReservationChannel, string> = {
   telefono: "phone",
-  web: "web",
   whatsapp: "whatsapp",
   telegram: "telegram",
-  presencial: "walk_in",
-  email: "email",
-  plataforma: "platform",
-  otro: "other",
+  manual: "manual",
 };
 
 const CHANNEL_FROM_DB: Record<string, ReservationChannel> = {
   phone: "telefono",
-  web: "web",
   whatsapp: "whatsapp",
   telegram: "telegram",
-  walk_in: "presencial",
-  email: "email",
-  platform: "plataforma",
-  other: "otro",
-  manual: "otro",
+  manual: "manual",
 };
 
 export const channelToDb = (c: ReservationChannel): string => CHANNEL_TO_DB[c];
-export const channelFromDb = (c: string): ReservationChannel => CHANNEL_FROM_DB[c] ?? "otro";
+/** Unknown or legacy values are shown as Manual. */
+export const channelFromDb = (c: string): ReservationChannel => CHANNEL_FROM_DB[c] ?? "manual";
 
 /**
  * Database `source` to write for a reservation. When the channel still matches the
- * stored source (e.g. "telegram", or legacy "manual" shown as Otro), the original
+ * stored source (including an unknown legacy value shown as Manual), the original
  * value is kept so editing from the web never changes where a reservation came from.
  */
 export function sourceToDb(r: Pick<Reservation, "channel" | "source">): string {

@@ -30,14 +30,20 @@ describe("reservation status mapping", () => {
 });
 
 describe("reservation channel mapping", () => {
-  it("keeps correo, presencial and plataforma as their own channels", () => {
-    expect(channelToDb("email")).toBe("email");
-    expect(channelToDb("presencial")).toBe("walk_in");
-    expect(channelToDb("plataforma")).toBe("platform");
+  it("only writes sources accepted in production", () => {
+    expect(channelToDb("telefono")).toBe("phone");
+    expect(channelToDb("whatsapp")).toBe("whatsapp");
+    expect(channelToDb("telegram")).toBe("telegram");
+    expect(channelToDb("manual")).toBe("manual");
   });
 
-  it("reads legacy 'manual' reservations as Otro", () => {
-    expect(channelFromDb("manual")).toBe("otro");
+  it("reads phone reservations (web or n8n) as Teléfono", () => {
+    expect(channelFromDb("phone")).toBe("telefono");
+  });
+
+  it("reads unknown legacy sources as Manual and keeps them on save", () => {
+    expect(channelFromDb("walk_in")).toBe("manual");
+    expect(sourceToDb({ channel: "manual", source: "walk_in" })).toBe("walk_in");
   });
 
   it("reads Telegram reservations as Telegram", () => {
@@ -46,7 +52,7 @@ describe("reservation channel mapping", () => {
 
   it("keeps the stored source when the channel was not changed", () => {
     expect(sourceToDb({ channel: "telegram", source: "telegram" })).toBe("telegram");
-    expect(sourceToDb({ channel: "otro", source: "manual" })).toBe("manual");
+    expect(sourceToDb({ channel: "telefono", source: "phone" })).toBe("phone");
   });
 
   it("writes the new channel when the user changes it", () => {

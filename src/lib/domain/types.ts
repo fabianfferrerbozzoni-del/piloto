@@ -9,8 +9,12 @@ export type Role = "propietario" | "administrador" | "empleado";
 export type ReservationStatus =
   "pendiente" | "confirmada" | "sentada" | "completada" | "cancelada" | "no_presentada";
 
-export type ReservationChannel =
-  "telefono" | "web" | "presencial" | "whatsapp" | "telegram" | "email" | "plataforma" | "otro";
+/**
+ * Where a reservation came from. Matches the values the production `reservations.source`
+ * check accepts: manual, phone, whatsapp and telegram. "telefono" (phone) is also the
+ * channel the n8n phone assistant will use.
+ */
+export type ReservationChannel = "telefono" | "whatsapp" | "telegram" | "manual";
 
 export type TableShape = "redonda" | "cuadrada" | "rectangular";
 
