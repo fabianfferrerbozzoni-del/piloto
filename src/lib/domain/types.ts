@@ -10,7 +10,7 @@ export type ReservationStatus =
   "pendiente" | "confirmada" | "sentada" | "completada" | "cancelada" | "no_presentada";
 
 export type ReservationChannel =
-  "telefono" | "web" | "presencial" | "whatsapp" | "email" | "plataforma" | "otro";
+  "telefono" | "web" | "presencial" | "whatsapp" | "telegram" | "email" | "plataforma" | "otro";
 
 export type TableShape = "redonda" | "cuadrada" | "rectangular";
 
@@ -71,6 +71,11 @@ export interface Reservation {
   tableId: string | null;
   status: ReservationStatus;
   channel: ReservationChannel;
+  /**
+   * Raw `source` value as stored in the database (e.g. "telegram", "manual"). Kept so that
+   * saving a reservation without changing its channel never rewrites its origin.
+   */
+  source?: string;
   notes: string;
   createdAt: string;
   updatedAt: string;

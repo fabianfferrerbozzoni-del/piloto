@@ -6,7 +6,7 @@ import { usePiloto } from "@/lib/data/piloto-store";
 import { cn } from "@/lib/utils";
 
 import { LogoMark, Wordmark } from "./logo";
-import { NAV_ITEMS } from "./nav-items";
+import { navItemsFor } from "./nav-items";
 
 function useIsActive() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -16,7 +16,8 @@ function useIsActive() {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const isActive = useIsActive();
-  const { data } = usePiloto();
+  const { data, role } = usePiloto();
+  const navItems = navItemsFor(role);
   const restaurantName = data?.restaurant.name || "Tu restaurante";
 
   return (
@@ -38,7 +39,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
 
         <nav className="flex flex-1 flex-col gap-1 px-3" aria-label="Principal">
-          {NAV_ITEMS.map((item) => {
+          {navItems.map((item) => {
             const active = isActive(item.to, item.exact);
             return (
               <Link
@@ -90,9 +91,10 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Mobile bottom navigation */}
       <nav
         aria-label="Principal"
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+        style={{ gridTemplateColumns: `repeat(${navItems.length}, minmax(0, 1fr))` }}
+        className="fixed inset-x-0 bottom-0 z-40 grid border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
       >
-        {NAV_ITEMS.map((item) => {
+        {navItems.map((item) => {
           const active = isActive(item.to, item.exact);
           return (
             <Link

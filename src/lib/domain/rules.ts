@@ -1,4 +1,11 @@
-import type { DiningTable, Reservation, ReservationStatus, Role, TableStatus } from "./types";
+import type {
+  DiningTable,
+  OpeningDay,
+  Reservation,
+  ReservationStatus,
+  Role,
+  TableStatus,
+} from "./types";
 
 /** Reservations that still hold a table (not cancelled, finished or no-show). */
 export const ACTIVE_STATUSES: readonly ReservationStatus[] = ["pendiente", "confirmada", "sentada"];
@@ -47,6 +54,36 @@ export function findTableConflict(
   );
 }
 
+/**
+ * Active reservations (pendiente, confirmada, sentada) must have a table. The
+ * Telegram/WhatsApp bot refuses to book any slot that overlaps a reservation without a
+ * table, because it cannot check capacity around it.
+ */
+export function requiresTable(status: ReservationStatus): boolean {
+  return ACTIVE_STATUSES.includes(status);
+}
+
+/** Weekday of a yyyy-MM-dd date, 0 = lunes … 6 = domingo (as stored in opening_hours). */
+export function weekdayOf(date: string): number {
+  const day = new Date(`${date}T00:00:00Z`).getUTCDay();
+  return (day + 6) % 7;
+}
+
+/**
+ * Whether a reservation fits entirely inside one opening shift of its day, the same check
+ * the reservation bot applies: start >= shift start and start + duration <= shift end.
+ */
+export function isWithinOpeningHours(
+  slot: Pick<Reservation, "date" | "time" | "durationMin">,
+  hours: readonly OpeningDay[],
+): boolean {
+  const day = hours.find((d) => d.weekday === weekdayOf(slot.date));
+  if (!day || day.closed) return false;
+  const start = toMinutes(slot.time);
+  const end = start + slot.durationMin;
+  return day.shifts.some((s) => start >= toMinutes(s.start) && end <= toMinutes(s.end));
+}
+
 export function tableFits(table: Pick<DiningTable, "capacity">, partySize: number): boolean {
   return table.capacity >= partySize;
 }
@@ -93,6 +130,23 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
 
 export function can(role: Role, permission: Permission): boolean {
   return ROLE_PERMISSIONS[role].includes(permission);
+}
+
+/** Configuración is shown only to roles that can change at least one of its sections. */
+export function canAccessSettings(role: Role): boolean {
+  return (
+    can(role, "configuracion.restaurante") ||
+    can(role, "configuracion.mesas") ||
+    can(role, "equipo.gestionar")
+  );
+}
+
+/** Roles this role may assign or remove: administrators only manage employees. */
+export function manageableRoles(role: Role): Role[] {
+  if (!can(role, "equipo.gestionar")) return [];
+  return can(role, "equipo.propietarios")
+    ? ["propietario", "administrador", "empleado"]
+    : ["empleado"];
 }
 
 export function normalizePhone(phone: string): string {
