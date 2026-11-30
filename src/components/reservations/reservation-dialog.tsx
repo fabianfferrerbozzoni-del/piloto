@@ -26,7 +26,13 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { useWorkspace } from "@/lib/data/piloto-store";
 import { CHANNEL_LABEL, RESERVATION_STATUS_LABEL } from "@/lib/domain/labels";
-import { findTableConflict, normalizePhone, tableFits } from "@/lib/domain/rules";
+import {
+  findTableConflict,
+  isWithinOpeningHours,
+  normalizePhone,
+  requiresTable,
+  tableFits,
+} from "@/lib/domain/rules";
 import type { Reservation, ReservationChannel, ReservationStatus } from "@/lib/domain/types";
 
 const schema = z.object({
@@ -44,7 +50,7 @@ const schema = z.object({
   notes: z.string().max(1000),
 });
 
-type FormErrors = Partial<Record<keyof z.infer<typeof schema>, string>>;
+type FormErrors = Partial<Record<keyof z.infer<typeof schema> | "table", string>>;
 
 const DURATIONS = [60, 90, 120, 150, 180];
 const NONE = "__none__";
@@ -69,7 +75,8 @@ export function ReservationDialog({
   reservation?: Reservation | null;
   defaults?: ReservationDefaults;
 }) {
-  const { customers, tables, zones, reservations, restaurant, today, actions } = useWorkspace();
+  const { customers, tables, zones, reservations, restaurant, hours, today, actions } =
+    useWorkspace();
   const editing = Boolean(reservation);
 
   const [name, setName] = useState("");
@@ -143,47 +150,62 @@ export function ReservationDialog({
       setErrors(next);
       return;
     }
+
+    // Checks the database or the reservation bot would reject, before writing anything.
+    const next: FormErrors = {};
+    if (requiresTable(status) && tableId === NONE) {
+      next.table = "Elige una mesa. Una reserva activa sin mesa bloquea las reservas por chat.";
+    } else if (conflict) {
+      next.table = `La mesa ya está reservada a esa hora (${conflictName}, ${conflict.time}).`;
+    }
+    const slotChanged =
+      !reservation ||
+      reservation.date !== parsed.data.date ||
+      reservation.time !== parsed.data.time ||
+      reservation.durationMin !== duration;
+    if (
+      slotChanged &&
+      status !== "cancelada" &&
+      !isWithinOpeningHours(
+        { date: parsed.data.date, time: parsed.data.time, durationMin: duration },
+        hours,
+      )
+    ) {
+      next.time = hours.some((d) => !d.closed)
+        ? "Fuera del horario de apertura de ese día."
+        : "Configura primero los horarios en Configuración › Horarios.";
+    }
+    if (Object.keys(next).length > 0) {
+      setErrors(next);
+      return;
+    }
+    setErrors({});
+
     setSaving(true);
     try {
-      let customerId: string;
-      if (reservation) {
-        const current = customers.find((c) => c.id === reservation.customerId);
-        if (current) {
-          await actions.saveCustomer({
-            ...current,
-            name: parsed.data.name,
-            phone: parsed.data.phone,
-            email: parsed.data.email || current.email,
-          });
-          customerId = current.id;
-        } else {
-          customerId = await actions.resolveCustomer(
-            parsed.data.name,
-            parsed.data.phone,
-            parsed.data.email,
-          );
-        }
-      } else {
-        customerId = await actions.resolveCustomer(
-          parsed.data.name,
-          parsed.data.phone,
-          parsed.data.email,
-        );
-      }
-      await actions.saveReservation({
-        ...(reservation ? { id: reservation.id } : {}),
-        customerId,
-        date: parsed.data.date,
-        time: parsed.data.time,
-        durationMin: duration,
-        partySize: parsed.data.partySize,
-        tableId: tableId === NONE ? null : tableId,
-        status,
-        channel,
-        notes: parsed.data.notes,
-      });
+      await actions.saveReservationWithCustomer(
+        {
+          name: parsed.data.name,
+          phone: parsed.data.phone,
+          email: parsed.data.email,
+        },
+        {
+          ...(reservation ? { id: reservation.id } : {}),
+          date: parsed.data.date,
+          time: parsed.data.time,
+          durationMin: duration,
+          partySize: parsed.data.partySize,
+          tableId: tableId === NONE ? null : tableId,
+          status,
+          channel,
+          notes: parsed.data.notes,
+        },
+        reservation?.customerId || undefined,
+      );
       toast.success(editing ? "Reserva actualizada" : "Reserva creada");
       onOpenChange(false);
+    } catch {
+      // The store already showed the error; keep the dialog open.
     } finally {
       setSaving(false);
     }
@@ -312,6 +334,7 @@ export function ReservationDialog({
 
             <Field
               label="Mesa"
+              error={errors.table}
               hint={
                 tables.length === 0
                   ? "Aún no hay mesas. Créalas en Configuración › Zonas y mesas."
@@ -320,10 +343,12 @@ export function ReservationDialog({
             >
               <Select value={tableId} onValueChange={setTableId}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Sin asignar" />
+                  <SelectValue
+                    placeholder={requiresTable(status) ? "Elige una mesa" : "Sin asignar"}
+                  />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={NONE}>Sin asignar</SelectItem>
+                  {!requiresTable(status) && <SelectItem value={NONE}>Sin asignar</SelectItem>}
                   {sortedZones.map((zone) => {
                     const zoneTables = tables.filter((t) => t.zoneId === zone.id && t.active);
                     if (zoneTables.length === 0) return null;

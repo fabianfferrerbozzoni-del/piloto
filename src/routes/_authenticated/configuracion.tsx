@@ -1,18 +1,41 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Armchair, Clock, Store, Users } from "lucide-react";
+import { Armchair, Clock, Lock, Store, Users } from "lucide-react";
 
+import { EmptyState } from "@/components/common/empty-state";
 import { Page, PageHeader, WorkspaceGate } from "@/components/layout/page";
 import { HoursEditor } from "@/components/settings/hours-editor";
 import { RestaurantForm } from "@/components/settings/restaurant-form";
 import { TeamManager } from "@/components/settings/team-manager";
 import { ZonesTablesManager } from "@/components/settings/zones-tables-manager";
+import { usePiloto } from "@/lib/data/piloto-store";
+import { can, type Permission } from "@/lib/domain/rules";
 import { cn } from "@/lib/utils";
 
 const TABS = [
-  { id: "restaurante", label: "Restaurante", icon: Store },
-  { id: "horarios", label: "Horarios", icon: Clock },
-  { id: "mesas", label: "Zonas y mesas", icon: Armchair },
-  { id: "equipo", label: "Equipo y permisos", icon: Users },
+  {
+    id: "restaurante",
+    label: "Restaurante",
+    icon: Store,
+    permission: "configuracion.restaurante" as Permission,
+  },
+  {
+    id: "horarios",
+    label: "Horarios",
+    icon: Clock,
+    permission: "configuracion.restaurante" as Permission,
+  },
+  {
+    id: "mesas",
+    label: "Zonas y mesas",
+    icon: Armchair,
+    permission: "configuracion.mesas" as Permission,
+  },
+  {
+    id: "equipo",
+    label: "Equipo y permisos",
+    icon: Users,
+    permission: "equipo.gestionar" as Permission,
+  },
 ] as const;
 
 type Tab = (typeof TABS)[number]["id"];
@@ -43,8 +66,23 @@ export const Route = createFileRoute("/_authenticated/configuracion")({
 });
 
 function ConfiguracionPage() {
-  const { tab = "restaurante" } = Route.useSearch();
+  const { tab: requested } = Route.useSearch();
   const navigate = useNavigate({ from: "/configuracion" });
+  const { role } = usePiloto();
+  const tabs = TABS.filter((t) => can(role, t.permission));
+  const tab = tabs.find((t) => t.id === requested)?.id ?? tabs[0]?.id;
+
+  if (!tab) {
+    return (
+      <Page>
+        <EmptyState
+          icon={Lock}
+          title="No tienes acceso a la configuración"
+          description="Pide a un propietario o administrador que haga estos cambios."
+        />
+      </Page>
+    );
+  }
 
   return (
     <Page>
@@ -58,7 +96,7 @@ function ConfiguracionPage() {
           className="-mx-4 flex gap-1 overflow-x-auto px-4 sm:mx-0 sm:px-0 lg:flex-col"
           aria-label="Secciones de configuración"
         >
-          {TABS.map((t) => (
+          {tabs.map((t) => (
             <button
               key={t.id}
               type="button"

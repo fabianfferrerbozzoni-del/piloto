@@ -17,7 +17,12 @@ import {
 import { useWorkspace } from "@/lib/data/piloto-store";
 import { initials } from "@/lib/data/selectors";
 import { ROLE_LABEL } from "@/lib/domain/labels";
-import { PERMISSION_LABEL, ROLE_PERMISSIONS, type Permission } from "@/lib/domain/rules";
+import {
+  manageableRoles,
+  PERMISSION_LABEL,
+  ROLE_PERMISSIONS,
+  type Permission,
+} from "@/lib/domain/rules";
 import type { Role } from "@/lib/domain/types";
 
 const ROLES: Role[] = ["propietario", "administrador", "empleado"];
@@ -25,7 +30,8 @@ const ROLES: Role[] = ["propietario", "administrador", "empleado"];
 const schema = z.string().trim().email("Correo no válido").max(160);
 
 export function TeamManager() {
-  const { team, actions } = useWorkspace();
+  const { team, actions, role: myRole } = useWorkspace();
+  const assignable = manageableRoles(myRole);
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<Role>("empleado");
   const [error, setError] = useState("");
@@ -84,7 +90,7 @@ export function TeamManager() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {ROLES.map((r) => (
+                {assignable.map((r) => (
                   <SelectItem key={r} value={r}>
                     {ROLE_LABEL[r]}
                   </SelectItem>
@@ -117,32 +123,40 @@ export function TeamManager() {
                     {member.lastSignInAt ? "Activo" : "Sin iniciar sesión"}
                   </p>
                 </div>
-                <Select
-                  value={member.role}
-                  onValueChange={(v) => actions.setMemberRole(member.id, v as Role)}
-                >
-                  <SelectTrigger className="h-8 w-40">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {ROLES.map((r) => (
-                      <SelectItem key={r} value={r}>
-                        {ROLE_LABEL[r]}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <Button
-                  size="icon"
-                  variant="ghost-destructive"
-                  aria-label={`Quitar a ${member.email}`}
-                  onClick={async () => {
-                    await actions.removeMember(member.id);
-                    toast("Miembro eliminado");
-                  }}
-                >
-                  <Trash2 />
-                </Button>
+                {assignable.includes(member.role) ? (
+                  <>
+                    <Select
+                      value={member.role}
+                      onValueChange={(v) => actions.setMemberRole(member.id, v as Role)}
+                    >
+                      <SelectTrigger className="h-8 w-40">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {assignable.map((r) => (
+                          <SelectItem key={r} value={r}>
+                            {ROLE_LABEL[r]}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <Button
+                      size="icon"
+                      variant="ghost-destructive"
+                      aria-label={`Quitar a ${member.email}`}
+                      onClick={async () => {
+                        await actions.removeMember(member.id);
+                        toast("Miembro eliminado");
+                      }}
+                    >
+                      <Trash2 />
+                    </Button>
+                  </>
+                ) : (
+                  <span className="w-40 text-sm text-muted-foreground">
+                    {ROLE_LABEL[member.role]}
+                  </span>
+                )}
               </li>
             ))}
           </ul>

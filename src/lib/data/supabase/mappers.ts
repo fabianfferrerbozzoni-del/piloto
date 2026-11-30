@@ -39,29 +39,34 @@ const STATUS_FROM_DB: Record<string, ReservationStatus> = Object.fromEntries(
 export const statusToDb = (s: ReservationStatus): string => STATUS_TO_DB[s];
 export const statusFromDb = (s: string): ReservationStatus => STATUS_FROM_DB[s] ?? "pendiente";
 
+/** Only values accepted by the production check on `reservations.source`. */
 const CHANNEL_TO_DB: Record<ReservationChannel, string> = {
   telefono: "phone",
-  web: "web",
   whatsapp: "whatsapp",
-  presencial: "walk_in",
-  email: "email",
-  plataforma: "platform",
-  otro: "other",
+  telegram: "telegram",
+  manual: "manual",
 };
 
 const CHANNEL_FROM_DB: Record<string, ReservationChannel> = {
   phone: "telefono",
-  web: "web",
   whatsapp: "whatsapp",
-  walk_in: "presencial",
-  email: "email",
-  platform: "plataforma",
-  other: "otro",
-  manual: "otro",
+  telegram: "telegram",
+  manual: "manual",
 };
 
 export const channelToDb = (c: ReservationChannel): string => CHANNEL_TO_DB[c];
-export const channelFromDb = (c: string): ReservationChannel => CHANNEL_FROM_DB[c] ?? "otro";
+/** Unknown or legacy values are shown as Manual. */
+export const channelFromDb = (c: string): ReservationChannel => CHANNEL_FROM_DB[c] ?? "manual";
+
+/**
+ * Database `source` to write for a reservation. When the channel still matches the
+ * stored source (including an unknown legacy value shown as Manual), the original
+ * value is kept so editing from the web never changes where a reservation came from.
+ */
+export function sourceToDb(r: Pick<Reservation, "channel" | "source">): string {
+  if (r.source && channelFromDb(r.source) === r.channel) return r.source;
+  return channelToDb(r.channel);
+}
 
 const ROLE_TO_DB: Record<Role, string> = {
   propietario: "owner",
@@ -193,6 +198,7 @@ export function reservationFromRow(r: ReservationRow): Reservation {
     tableId: r.table_id,
     status: statusFromDb(r.status),
     channel: channelFromDb(r.source),
+    source: r.source,
     notes: r.notes ?? "",
     createdAt: r.created_at,
     updatedAt: r.created_at,
@@ -209,7 +215,7 @@ export const reservationToRow = (r: Reservation): Tables["reservations"]["Insert
   party_size: r.partySize,
   table_id: r.tableId,
   status: statusToDb(r.status),
-  source: channelToDb(r.channel),
+  source: sourceToDb(r),
   notes: r.notes || null,
 });
 

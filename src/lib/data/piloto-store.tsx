@@ -151,26 +151,16 @@ function buildActions(repo: PilotoRepository, set: SetData, get: () => Workspace
           ),
         }));
       }),
-    /** Finds a customer by phone, or creates one, and returns its id. */
-    resolveCustomer: async (name: string, phone: string, email = "") => {
-      const phoneKey = normalizePhone(phone);
-      const match = phoneKey
-        ? get()?.customers.find((c) => normalizePhone(c.phone) === phoneKey)
-        : undefined;
-      if (match) {
-        if (name && match.name !== name) await actions.saveCustomer({ ...match, name });
-        return match.id;
-      }
-      const c = await actions.saveCustomer({ name, phone, email, notes: "" });
-      return c.id;
-    },
     saveReservation: (
       input: Omit<Reservation, "id" | "restaurantId" | "createdAt" | "updatedAt"> & { id?: string },
     ) =>
       guarded(async () => {
         const existing = input.id ? get()?.reservations.find((r) => r.id === input.id) : undefined;
+        // Keep the stored origin (e.g. "telegram") unless the caller sets one.
+        const source = input.source ?? existing?.source;
         const reservation = await repo.saveReservation({
           ...input,
+          ...(source ? { source } : {}),
           id: input.id ?? newId(),
           restaurantId: rid(),
           createdAt: existing?.createdAt ?? stamp(),
@@ -179,6 +169,56 @@ function buildActions(repo: PilotoRepository, set: SetData, get: () => Workspace
         set((d) => ({ ...d, reservations: replaceIn(d.reservations, reservation) }));
         return reservation;
       }),
+    /**
+     * Saves the customer and the reservation together. The database has no single
+     * transaction for both, so if the reservation fails the customer change is undone
+     * (a newly created customer is deleted, an edited one gets its previous data back).
+     */
+    saveReservationWithCustomer: async (
+      contact: { name: string; phone: string; email: string },
+      input: Omit<Reservation, "id" | "restaurantId" | "customerId" | "createdAt" | "updatedAt"> & {
+        id?: string;
+      },
+      currentCustomerId?: string,
+    ) => {
+      const customers = get()?.customers ?? [];
+      const current = currentCustomerId
+        ? customers.find((c) => c.id === currentCustomerId)
+        : undefined;
+      const phoneKey = normalizePhone(contact.phone);
+      const match =
+        current ??
+        (phoneKey ? customers.find((c) => normalizePhone(c.phone) === phoneKey) : undefined);
+
+      let customerId: string;
+      let undo: (() => Promise<unknown>) | null = null;
+      if (match) {
+        const next = current
+          ? {
+              ...match,
+              name: contact.name,
+              phone: contact.phone,
+              email: contact.email || match.email,
+            }
+          : { ...match, name: contact.name || match.name };
+        if (next.name !== match.name || next.phone !== match.phone || next.email !== match.email) {
+          await actions.saveCustomer(next);
+          undo = () => actions.saveCustomer(match);
+        }
+        customerId = match.id;
+      } else {
+        const created = await actions.saveCustomer({ ...contact, notes: "" });
+        customerId = created.id;
+        undo = () => actions.deleteCustomer(created.id);
+      }
+
+      try {
+        return await actions.saveReservation({ ...input, customerId });
+      } catch (e) {
+        if (undo) await undo().catch(() => undefined);
+        throw e;
+      }
+    },
     setReservationStatus: (id: string, status: Reservation["status"]) =>
       guarded(async () => {
         const r = get()?.reservations.find((x) => x.id === id);

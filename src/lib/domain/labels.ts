@@ -11,12 +11,9 @@ export const RESERVATION_STATUS_LABEL: Record<ReservationStatus, string> = {
 
 export const CHANNEL_LABEL: Record<ReservationChannel, string> = {
   telefono: "Teléfono",
-  web: "Web",
-  presencial: "Presencial",
   whatsapp: "WhatsApp",
-  email: "Correo",
-  plataforma: "Plataforma externa",
-  otro: "Otro",
+  telegram: "Telegram",
+  manual: "Manual (en el local)",
 };
 
 export const TABLE_STATUS_LABEL: Record<TableStatus, string> = {
