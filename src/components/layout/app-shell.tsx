@@ -2,6 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { CloudOff } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { RestaurantSwitcher } from "@/components/workspace/restaurant-switcher";
 import { usePiloto } from "@/lib/data/piloto-store";
 import { cn } from "@/lib/utils";
 
@@ -18,7 +19,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   const isActive = useIsActive();
   const { data, role } = usePiloto();
   const navItems = navItemsFor(role);
-  const restaurantName = data?.restaurant.name || "Tu restaurante";
 
   return (
     <div className="flex min-h-screen w-full bg-background">
@@ -29,13 +29,17 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Wordmark className="hidden text-sidebar-accent-foreground lg:inline" />
         </div>
 
-        <div className="mx-3 mb-6 hidden rounded-lg border border-sidebar-border bg-sidebar-accent/60 px-3 py-2.5 lg:block">
-          <p className="text-[0.65rem] uppercase tracking-[0.12em] text-sidebar-muted">
-            Restaurante
-          </p>
-          <p className="truncate text-sm font-medium text-sidebar-accent-foreground">
-            {restaurantName}
-          </p>
+        <div className="mx-3 mb-6">
+          <RestaurantSwitcher
+            variant="sidebar"
+            activeName={data?.restaurant.name}
+            className="hidden lg:flex"
+          />
+          <RestaurantSwitcher
+            variant="sidebar-compact"
+            activeName={data?.restaurant.name}
+            className="lg:hidden"
+          />
         </div>
 
         <nav className="flex flex-1 flex-col gap-1 px-3" aria-label="Principal">
@@ -82,7 +86,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <LogoMark className="size-6 text-sidebar-primary" />
             <Wordmark className="text-xl text-sidebar-accent-foreground" />
           </div>
-          <span className="max-w-[45%] truncate text-xs text-sidebar-muted">{restaurantName}</span>
+          <RestaurantSwitcher variant="mobile" activeName={data?.restaurant.name} />
         </header>
 
         <main className="pb-safe-nav flex-1 md:pb-0">{children}</main>
