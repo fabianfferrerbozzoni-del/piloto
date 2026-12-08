@@ -58,7 +58,7 @@ export function TeamManager() {
           <div className="mt-4 flex gap-2 rounded-lg bg-pending-soft px-3 py-2.5 text-xs text-pending">
             <Info className="mt-0.5 size-4 shrink-0" />
             <p>
-              La persona debe crear primero su cuenta en Piloto con este correo. Después podrás
+              La persona debe crear primero su cuenta en Atendia con este correo. Después podrás
               añadirla y asignarle un rol.
             </p>
           </div>
@@ -69,7 +69,7 @@ export function TeamManager() {
           className="grid gap-3 border-b bg-muted/30 p-6 md:grid-cols-[1fr_11rem_auto] md:items-start"
           noValidate
         >
-          <Field label="Correo de una cuenta Piloto" htmlFor="e-email" error={error}>
+          <Field label="Correo de una cuenta Atendia" htmlFor="e-email" error={error}>
             <Input
               id="e-email"
               type="email"

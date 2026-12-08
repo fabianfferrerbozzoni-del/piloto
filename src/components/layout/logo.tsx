@@ -19,5 +19,5 @@ export function LogoMark({ className }: { className?: string }) {
 }
 
 export function Wordmark({ className }: { className?: string }) {
-  return <span className={cn("font-display text-2xl leading-none", className)}>Piloto</span>;
+  return <span className={cn("font-display text-2xl leading-none", className)}>Atendia</span>;
 }

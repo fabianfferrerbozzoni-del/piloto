@@ -15,12 +15,12 @@ import { normalizePhone } from "@/lib/domain/rules";
 export const Route = createFileRoute("/_authenticated/clientes/")({
   head: () => ({
     meta: [
-      { title: "Clientes — Piloto" },
+      { title: "Clientes — Atendia" },
       {
         name: "description",
         content: "Fichas de clientes con contacto, historial de reservas y notas.",
       },
-      { property: "og:title", content: "Clientes — Piloto" },
+      { property: "og:title", content: "Clientes — Atendia" },
       {
         property: "og:description",
         content: "Conoce a tus clientes: contacto, visitas y preferencias.",

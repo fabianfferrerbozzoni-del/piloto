@@ -37,13 +37,13 @@ type VapiClient = {
 export const Route = createFileRoute("/demo")({
   head: () => ({
     meta: [
-      { title: "Prueba la recepcionista con IA — Piloto" },
+      { title: "Prueba la recepcionista con IA — Atendia" },
       {
         name: "description",
         content:
-          "Habla con la recepcionista de voz de Piloto como si llamaras a tu restaurante y, si te gusta, crea tu cuenta.",
+          "Habla con la recepcionista de voz de Atendia como si llamaras a tu restaurante y, si te gusta, crea tu cuenta.",
       },
-      { property: "og:title", content: "Prueba la recepcionista con IA — Piloto" },
+      { property: "og:title", content: "Prueba la recepcionista con IA — Atendia" },
       { property: "og:type", content: "website" },
     ],
   }),

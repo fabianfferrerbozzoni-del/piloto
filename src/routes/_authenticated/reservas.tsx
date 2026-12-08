@@ -46,12 +46,12 @@ export const Route = createFileRoute("/_authenticated/reservas")({
   },
   head: () => ({
     meta: [
-      { title: "Reservas — Piloto" },
+      { title: "Reservas — Atendia" },
       {
         name: "description",
         content: "Calendario y listado de reservas: crea, modifica y cancela reservas.",
       },
-      { property: "og:title", content: "Reservas — Piloto" },
+      { property: "og:title", content: "Reservas — Atendia" },
       {
         property: "og:description",
         content: "Gestiona las reservas de tu restaurante por día y por mes.",

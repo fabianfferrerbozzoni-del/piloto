@@ -28,13 +28,13 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_authenticated/panel")({
   head: () => ({
     meta: [
-      { title: "Panel del día — Piloto" },
+      { title: "Panel del día — Atendia" },
       {
         name: "description",
         content:
           "Resumen del día: reservas, mesas libres y ocupadas, próximas llegadas y cancelaciones.",
       },
-      { property: "og:title", content: "Panel del día — Piloto" },
+      { property: "og:title", content: "Panel del día — Atendia" },
       {
         property: "og:description",
         content: "Resumen diario de reservas y ocupación de tu restaurante.",

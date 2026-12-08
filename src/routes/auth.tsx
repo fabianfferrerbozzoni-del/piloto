@@ -20,12 +20,13 @@ export const Route = createFileRoute("/auth")({
   }),
   head: () => ({
     meta: [
-      { title: "Entrar — Piloto" },
+      { title: "Entrar — Atendia" },
       {
         name: "description",
-        content: "Accede a Piloto para gestionar las reservas, mesas y clientes de tu restaurante.",
+        content:
+          "Accede a Atendia para gestionar las reservas, mesas y clientes de tu restaurante.",
       },
-      { property: "og:title", content: "Entrar — Piloto" },
+      { property: "og:title", content: "Entrar — Atendia" },
       { property: "og:description", content: "Gestión inteligente para restaurantes." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
