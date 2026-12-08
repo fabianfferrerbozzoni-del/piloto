@@ -14,8 +14,10 @@ import { cn } from "@/lib/utils";
 type Mode = "entrar" | "registro" | "recuperar";
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (s: Record<string, unknown>): { redirect?: string } =>
-    typeof s["redirect"] === "string" ? { redirect: s["redirect"] } : {},
+  validateSearch: (s: Record<string, unknown>): { redirect?: string; modo?: "registro" } => ({
+    ...(typeof s["redirect"] === "string" ? { redirect: s["redirect"] } : {}),
+    ...(s["modo"] === "registro" ? { modo: "registro" as const } : {}),
+  }),
   head: () => ({
     meta: [
       { title: "Entrar — Piloto" },
@@ -36,9 +38,10 @@ const emailSchema = z.string().trim().email("Correo no válido").max(160);
 const passwordSchema = z.string().min(8, "Mínimo 8 caracteres").max(72);
 
 function AuthPage() {
-  const { redirect } = Route.useSearch();
+  const { redirect, modo } = Route.useSearch();
   const navigate = useNavigate();
-  const [mode, setMode] = useState<Mode>("entrar");
+  // /auth?modo=registro (botón de la demo) abre directamente la pestaña "Crear cuenta".
+  const [mode, setMode] = useState<Mode>(modo === "registro" ? "registro" : "entrar");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
