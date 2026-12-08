@@ -11,6 +11,20 @@ const VAPI_ASSISTANT_ID =
   (import.meta.env["VITE_VAPI_ASSISTANT_ID"] as string | undefined) ??
   "532d496d-21d1-4dd9-bd90-47c49d89b7da";
 
+// Mensaje real del SDK o del navegador, ocultando cualquier clave o token.
+function describirError(e: unknown): string {
+  const err = e as {
+    message?: unknown;
+    errorMsg?: unknown;
+    error?: { message?: unknown; msg?: unknown };
+  } | null;
+  const detalle = [err?.error?.message, err?.error?.msg, err?.errorMsg, err?.message, e].find(
+    (v) => typeof v === "string" || Array.isArray(v),
+  );
+  const texto = Array.isArray(detalle) ? detalle.join(". ") : String(detalle ?? "desconocido");
+  return VAPI_PUBLIC_KEY ? texto.split(VAPI_PUBLIC_KEY).join("[clave]") : texto;
+}
+
 type Fase = "inactivo" | "conectando" | "activo" | "terminado";
 
 type VapiClient = {
@@ -64,7 +78,11 @@ function DemoPage() {
     try {
       if (!vapiRef.current) {
         // Carga diferida: el SDK solo se usa en el navegador.
-        const { default: Vapi } = await import("@vapi-ai/web");
+        const modulo = (await import("@vapi-ai/web")).default as unknown;
+        // El paquete es CommonJS: según el empaquetador, la clase llega en `default.default`.
+        const Vapi = (
+          typeof modulo === "function" ? modulo : (modulo as { default: unknown }).default
+        ) as new (key: string) => unknown;
         const vapi = new Vapi(VAPI_PUBLIC_KEY) as unknown as VapiClient;
         vapi.on("call-start", () => {
           setFase("activo");
@@ -78,21 +96,19 @@ function DemoPage() {
         vapi.on("speech-start", () => setEstado("Ella está hablando…"));
         vapi.on("speech-end", () => setEstado("Te escucha…"));
         vapi.on("error", (e) => {
-          console.error(e);
+          console.error("Error de Vapi:", describirError(e));
           setFase("inactivo");
           setEstado("Listo para hablar");
-          setError(
-            "Ha habido un problema con la llamada. Revisa el micrófono e inténtalo otra vez.",
-          );
+          setError(`Ha habido un problema con la llamada: ${describirError(e)}`);
         });
         vapiRef.current = vapi;
       }
       await vapiRef.current.start(VAPI_ASSISTANT_ID);
     } catch (e) {
-      console.error(e);
+      console.error("No se pudo iniciar Vapi:", describirError(e));
       setFase("inactivo");
       setEstado("Listo para hablar");
-      setError("No se pudo iniciar. ¿Has permitido el micrófono?");
+      setError(`No se pudo iniciar: ${describirError(e)}`);
     }
   }
 
