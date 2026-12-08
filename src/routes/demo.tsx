@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { LogoMark, Wordmark } from "@/components/layout/logo";
 import { Button } from "@/components/ui/button";
+import { esErrorDePermiso, esNavegadorIntegrado, mensajeParaPermiso } from "@/lib/demo/mic-error";
 
 // Clave PÚBLICA de Vapi (nunca la privada). Se define en .env.local / en el hosting.
 const VAPI_PUBLIC_KEY = import.meta.env["VITE_VAPI_PUBLIC_KEY"] as string | undefined;
@@ -55,7 +56,29 @@ function DemoPage() {
   const [estado, setEstado] = useState("Listo para hablar");
   const [error, setError] = useState("");
   const [probada, setProbada] = useState(false);
+  const [integrado, setIntegrado] = useState(false);
+  const [copiado, setCopiado] = useState(false);
   const vapiRef = useRef<VapiClient | null>(null);
+
+  useEffect(() => {
+    setIntegrado(esNavegadorIntegrado(navigator.userAgent));
+  }, []);
+
+  async function copiarEnlace() {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopiado(true);
+    } catch {
+      window.prompt("Copia este enlace y pégalo en Safari o Chrome:", window.location.href);
+    }
+  }
+
+  // Convierte el error en un texto claro en español (y oculta el mensaje crudo del navegador).
+  function textoDeError(e: unknown, prefijo: string): string {
+    return esErrorDePermiso(e)
+      ? mensajeParaPermiso(navigator.userAgent)
+      : `${prefijo}: ${describirError(e)}`;
+  }
 
   useEffect(() => {
     return () => {
@@ -99,7 +122,7 @@ function DemoPage() {
           console.error("Error de Vapi:", describirError(e));
           setFase("inactivo");
           setEstado("Listo para hablar");
-          setError(`Ha habido un problema con la llamada: ${describirError(e)}`);
+          setError(textoDeError(e, "Ha habido un problema con la llamada"));
         });
         vapiRef.current = vapi;
       }
@@ -108,7 +131,7 @@ function DemoPage() {
       console.error("No se pudo iniciar Vapi:", describirError(e));
       setFase("inactivo");
       setEstado("Listo para hablar");
-      setError(`No se pudo iniciar: ${describirError(e)}`);
+      setError(textoDeError(e, "No se pudo iniciar"));
     }
   }
 
@@ -148,6 +171,25 @@ function DemoPage() {
             <li>También puedes cambiar o cancelar una reserva.</li>
           </ul>
 
+          {integrado && (
+            <div
+              role="note"
+              className="mt-5 rounded-lg border border-amber-300 bg-amber-50 p-3 text-left text-sm text-amber-900"
+            >
+              Parece que has abierto el enlace desde otra app. Si el micrófono falla, ábrelo en
+              Safari o Chrome.
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="mt-2 w-full"
+                onClick={copiarEnlace}
+              >
+                {copiado ? "Enlace copiado: pégalo en Safari o Chrome" : "Copiar enlace"}
+              </Button>
+            </div>
+          )}
+
           <Button
             type="button"
             size="lg"
@@ -162,7 +204,20 @@ function DemoPage() {
           <p className="mt-4 min-h-6 text-sm font-medium" aria-live="polite">
             {estado}
           </p>
-          <p className="min-h-5 text-sm text-destructive">{error}</p>
+          <p className="min-h-5 text-sm text-destructive" role="alert">
+            {error}
+          </p>
+          {error.includes("micrófono") && (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              className="mt-2"
+              onClick={copiarEnlace}
+            >
+              {copiado ? "Enlace copiado" : "Copiar enlace para abrir en Safari/Chrome"}
+            </Button>
+          )}
 
           <div className="mt-8 rounded-xl border bg-card p-5">
             <p className="font-display text-2xl">
