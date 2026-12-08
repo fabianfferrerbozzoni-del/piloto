@@ -30,12 +30,12 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_authenticated/mesas")({
   head: () => ({
     meta: [
-      { title: "Plano de mesas — Piloto" },
+      { title: "Plano de mesas — Atendia" },
       {
         name: "description",
         content: "Plano de sala por zonas con el estado de cada mesa: libre, ocupada o reservada.",
       },
-      { property: "og:title", content: "Plano de mesas — Piloto" },
+      { property: "og:title", content: "Plano de mesas — Atendia" },
       {
         property: "og:description",
         content: "Visualiza la sala y el estado de cada mesa en tiempo real.",

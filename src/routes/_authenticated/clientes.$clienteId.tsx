@@ -29,9 +29,9 @@ import type { Reservation } from "@/lib/domain/types";
 export const Route = createFileRoute("/_authenticated/clientes/$clienteId")({
   head: () => ({
     meta: [
-      { title: "Ficha de cliente — Piloto" },
+      { title: "Ficha de cliente — Atendia" },
       { name: "description", content: "Contacto, historial de reservas y notas del cliente." },
-      { property: "og:title", content: "Ficha de cliente — Piloto" },
+      { property: "og:title", content: "Ficha de cliente — Atendia" },
       {
         property: "og:description",
         content: "Historial y preferencias de un cliente del restaurante.",

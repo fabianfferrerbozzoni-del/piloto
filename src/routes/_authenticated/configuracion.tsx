@@ -24,12 +24,12 @@ export const Route = createFileRoute("/_authenticated/configuracion")({
     isTab(s["tab"]) ? { tab: s["tab"] } : {},
   head: () => ({
     meta: [
-      { title: "Configuración — Piloto" },
+      { title: "Configuración — Atendia" },
       {
         name: "description",
         content: "Datos del restaurante, horarios, zonas y mesas, equipo y permisos.",
       },
-      { property: "og:title", content: "Configuración — Piloto" },
+      { property: "og:title", content: "Configuración — Atendia" },
       { property: "og:description", content: "Ajusta tu restaurante: horarios, sala y equipo." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -51,7 +51,7 @@ function ConfiguracionPage() {
       <PageHeader
         eyebrow="Ajustes"
         title="Configuración"
-        description="Todo lo que define cómo funciona tu restaurante en Piloto."
+        description="Todo lo que define cómo funciona tu restaurante en Atendia."
       />
       <div className="grid gap-6 lg:grid-cols-[13rem_1fr]">
         <nav

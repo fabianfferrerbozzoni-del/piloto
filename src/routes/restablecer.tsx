@@ -12,10 +12,10 @@ import { authErrorMessage } from "@/lib/auth/memberships";
 export const Route = createFileRoute("/restablecer")({
   head: () => ({
     meta: [
-      { title: "Nueva contraseña — Piloto" },
-      { name: "description", content: "Crea una nueva contraseña para tu cuenta de Piloto." },
-      { property: "og:title", content: "Nueva contraseña — Piloto" },
-      { property: "og:description", content: "Restablece el acceso a tu cuenta de Piloto." },
+      { title: "Nueva contraseña — Atendia" },
+      { name: "description", content: "Crea una nueva contraseña para tu cuenta de Atendia." },
+      { property: "og:title", content: "Nueva contraseña — Atendia" },
+      { property: "og:description", content: "Restablece el acceso a tu cuenta de Atendia." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },

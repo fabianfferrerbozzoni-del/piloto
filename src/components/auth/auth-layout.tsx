@@ -20,7 +20,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
             Reservas, sala, clientes y equipo de tu restaurante en un solo lugar.
           </p>
         </div>
-        <p className="text-xs text-sidebar-muted">Piloto · Gestión para restaurantes</p>
+        <p className="text-xs text-sidebar-muted">Atendia · Gestión para restaurantes</p>
         <svg
           viewBox="0 0 400 400"
           aria-hidden
