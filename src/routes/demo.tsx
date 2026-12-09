@@ -4,7 +4,12 @@ import { useEffect, useRef, useState } from "react";
 
 import { LogoMark, Wordmark } from "@/components/layout/logo";
 import { Button } from "@/components/ui/button";
-import { esErrorDePermiso, esNavegadorIntegrado, mensajeParaPermiso } from "@/lib/demo/mic-error";
+import {
+  AVISO_NAVEGADOR_INTEGRADO,
+  esErrorDePermiso,
+  esNavegadorIntegrado,
+  mensajeParaPermiso,
+} from "@/lib/demo/mic-error";
 
 // Clave PÚBLICA de Vapi (nunca la privada). Se define en .env.local / en el hosting.
 const VAPI_PUBLIC_KEY = import.meta.env["VITE_VAPI_PUBLIC_KEY"] as string | undefined;
@@ -70,7 +75,7 @@ function DemoPage() {
       await navigator.clipboard.writeText(window.location.href);
       setCopiado(true);
     } catch {
-      window.prompt("Copia este enlace y pégalo en Safari o Chrome:", window.location.href);
+      window.prompt("Copia este enlace y pégalo en Chrome o Safari:", window.location.href);
     }
   }
 
@@ -223,8 +228,7 @@ function DemoPage() {
                   role="note"
                   className="mb-6 rounded-xl border border-amber-300 bg-amber-50 p-3 text-left text-sm text-amber-900"
                 >
-                  Parece que has abierto el enlace desde otra app. Si el micrófono falla, ábrelo en
-                  Safari o Chrome.
+                  {AVISO_NAVEGADOR_INTEGRADO}
                   <Button
                     type="button"
                     size="sm"
@@ -232,7 +236,7 @@ function DemoPage() {
                     className="mt-2 w-full"
                     onClick={copiarEnlace}
                   >
-                    {copiado ? "Enlace copiado: pégalo en Safari o Chrome" : "Copiar enlace"}
+                    {copiado ? "Enlace copiado. Pégalo en Chrome o Safari" : "Copiar enlace"}
                   </Button>
                 </div>
               )}
@@ -301,7 +305,7 @@ function DemoPage() {
               <p className="min-h-5 text-sm text-destructive" role="alert">
                 {error}
               </p>
-              {error.includes("micrófono") && (
+              {(error.includes("micrófono") || error.includes("Chrome o Safari")) && (
                 <Button
                   type="button"
                   size="sm"
@@ -309,7 +313,7 @@ function DemoPage() {
                   className="mt-2"
                   onClick={copiarEnlace}
                 >
-                  {copiado ? "Enlace copiado" : "Copiar enlace para abrir en Safari/Chrome"}
+                  {copiado ? "Enlace copiado. Pégalo en Chrome o Safari" : "Copiar enlace para abrir en Chrome o Safari"}
                 </Button>
               )}
 

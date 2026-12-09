@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { esErrorDePermiso, esNavegadorIntegrado } from "./mic-error";
+import { esErrorDePermiso, esNavegadorIntegrado, mensajeParaPermiso } from "./mic-error";
 
 describe("esNavegadorIntegrado", () => {
   it("detecta la app de Google en iOS y Android", () => {
@@ -52,5 +52,13 @@ describe("esErrorDePermiso", () => {
   });
   it("ignora otros errores", () => {
     expect(esErrorDePermiso(new Error("Network down"))).toBe(false);
+  });
+});
+
+describe("mensajeParaPermiso", () => {
+  it("pide abrir en Chrome o Safari en navegadores integrados", () => {
+    const ua = "Mozilla/5.0 (iPhone) AppleWebKit/605 GSA/300.0 Mobile/15E148 Safari/604.1";
+    expect(mensajeParaPermiso(ua)).toContain("Chrome o Safari");
+    expect(mensajeParaPermiso("Mozilla/5.0 Chrome/120.0 Safari/537.36")).toContain("permiso");
   });
 });
