@@ -31,6 +31,32 @@ function describirError(e: unknown): string {
   return VAPI_PUBLIC_KEY ? texto.split(VAPI_PUBLIC_KEY).join("[clave]") : texto;
 }
 
+// En móvil el audio tarda en activarse (permiso del micrófono, cambio de salida de audio).
+// Si la llamada arranca a la vez, el saludo se emite antes de estar listo y se oye cortado.
+// Se desbloquea dentro del gesto del usuario, antes de empezar la llamada.
+async function prepararAudio(): Promise<void> {
+  try {
+    const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (AC) {
+      const ctx = new AC();
+      await ctx.resume();
+      const buf = ctx.createBuffer(1, 1, 22050);
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.connect(ctx.destination);
+      src.start(0);
+      setTimeout(() => void ctx.close(), 500);
+    }
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    stream.getTracks().forEach((t) => t.stop());
+    // Margen para que el navegador móvil termine de enrutar el audio.
+    await new Promise((r) => setTimeout(r, 600));
+  } catch (e) {
+    // Si el permiso falla, start() mostrará el error de micrófono habitual.
+    if (esErrorDePermiso(e)) throw e;
+  }
+}
+
 type Fase = "inactivo" | "conectando" | "activo" | "terminado";
 
 type VapiClient = {
@@ -139,6 +165,7 @@ function DemoPage() {
         });
         vapiRef.current = vapi;
       }
+      await prepararAudio();
       await vapiRef.current.start(VAPI_ASSISTANT_ID);
     } catch (e) {
       console.error("No se pudo iniciar Vapi:", describirError(e));
