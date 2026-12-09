@@ -263,6 +263,15 @@ function Landing() {
                 </Link>
               </Button>
             </div>
+            <p className="mt-8 text-sm text-muted-foreground">
+              ¿Prefieres escribirnos?{" "}
+              <a
+                href="mailto:tendia.reservas@gmail.com"
+                className="font-medium text-primary underline-offset-4 hover:underline"
+              >
+                tendia.reservas@gmail.com
+              </a>
+            </p>
           </div>
         </section>
       </main>
