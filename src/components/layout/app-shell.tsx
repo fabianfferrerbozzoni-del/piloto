@@ -14,7 +14,7 @@ function useIsActive() {
     exact ? pathname === to : pathname === to || pathname.startsWith(`${to}/`);
 }
 
-export function AppShell({ children }: { children: ReactNode }) {
+export function AppShell({ children, banner }: { children: ReactNode; banner?: ReactNode }) {
   const isActive = useIsActive();
   const { data } = usePiloto();
   const restaurantName = data?.restaurant.name || "Tu restaurante";
@@ -83,6 +83,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
           <span className="max-w-[45%] truncate text-xs text-sidebar-muted">{restaurantName}</span>
         </header>
+
+        {banner}
 
         <main className="pb-safe-nav flex-1 md:pb-0">{children}</main>
       </div>
