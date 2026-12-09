@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Mic, PhoneOff } from "lucide-react";
+import { Mic, PhoneOff, ShieldCheck, Loader2, Sparkles, ArrowRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { LogoMark, Wordmark } from "@/components/layout/logo";
@@ -55,6 +55,7 @@ function DemoPage() {
   const [fase, setFase] = useState<Fase>("inactivo");
   const [estado, setEstado] = useState("Listo para hablar");
   const [error, setError] = useState("");
+  const [turno, setTurno] = useState<"escucha" | "habla">("escucha");
   const [probada, setProbada] = useState(false);
   const [integrado, setIntegrado] = useState(false);
   const [copiado, setCopiado] = useState(false);
@@ -109,6 +110,7 @@ function DemoPage() {
         const vapi = new Vapi(VAPI_PUBLIC_KEY) as unknown as VapiClient;
         vapi.on("call-start", () => {
           setFase("activo");
+          setTurno("escucha");
           setEstado("En llamada. Habla cuando quieras.");
         });
         vapi.on("call-end", () => {
@@ -116,8 +118,14 @@ function DemoPage() {
           setProbada(true);
           setEstado("Llamada terminada. Puedes volver a probar.");
         });
-        vapi.on("speech-start", () => setEstado("Ella está hablando…"));
-        vapi.on("speech-end", () => setEstado("Te escucha…"));
+        vapi.on("speech-start", () => {
+          setTurno("habla");
+          setEstado("Ella está hablando…");
+        });
+        vapi.on("speech-end", () => {
+          setTurno("escucha");
+          setEstado("Te escucha…");
+        });
         vapi.on("error", (e) => {
           console.error("Error de Vapi:", describirError(e));
           setFase("inactivo");
@@ -140,108 +148,195 @@ function DemoPage() {
   }
 
   const enLlamada = fase === "activo";
+  const conectando = fase === "conectando";
+  const hablando = enLlamada && turno === "habla";
+  const escuchando = enLlamada && turno === "escucha";
+
+  const etiqueta = conectando
+    ? "Conectando"
+    : hablando
+      ? "Hablando"
+      : escuchando
+        ? "Escuchando"
+        : "Listo";
+
+  const pasos = [
+    "Pulsa el botón y permite el micrófono.",
+    "Di, por ejemplo: «Una mesa para 4 mañana a las 21:00».",
+    "También puedes cambiar o cancelar una reserva.",
+  ];
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <header className="flex items-center justify-between px-6 py-5 sm:px-10">
-        <Link to="/" className="flex items-center gap-2">
-          <LogoMark className="size-7 text-primary" />
-          <Wordmark className="text-foreground" />
-        </Link>
-        <Button asChild variant="outline" size="sm">
-          <Link to="/auth">Entrar</Link>
-        </Button>
+    <div className="relative flex min-h-screen flex-col overflow-hidden bg-background text-foreground">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -right-40 -top-40 size-[30rem] rounded-full bg-primary-soft blur-3xl"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -bottom-48 -left-40 size-[26rem] rounded-full bg-primary-soft/70 blur-3xl"
+      />
+
+      <header className="relative z-10 border-b border-border/60 bg-background/85 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-5">
+          <Link to="/" className="flex items-center gap-2.5">
+            <LogoMark className="size-8" />
+            <Wordmark />
+          </Link>
+          <Button asChild variant="ghost" size="sm">
+            <Link to="/auth">Iniciar sesión</Link>
+          </Button>
+        </div>
       </header>
 
-      <main className="flex flex-1 items-center justify-center px-6 pb-16">
-        <div className="w-full max-w-md text-center">
-          <span className="inline-block rounded-full bg-primary-soft px-3 py-1 text-xs font-semibold tracking-wide text-primary">
-            DEMO
-          </span>
-          <h1 className="mt-4 font-display text-4xl leading-tight">
-            Prueba nuestra recepcionista con IA
-          </h1>
-          <p className="mt-3 text-sm text-muted-foreground">
-            Habla con ella como si llamaras al restaurante. Es una demostración: las reservas son de
-            prueba.
-          </p>
-          <ul className="mx-auto mt-5 max-w-xs list-disc space-y-1 pl-5 text-left text-sm text-muted-foreground">
-            <li>Pulsa el botón y permite el micrófono.</li>
-            <li>Prueba: «Quiero una mesa para 4 mañana a las 21:00».</li>
-            <li>También puedes cambiar o cancelar una reserva.</li>
-          </ul>
-
-          {integrado && (
-            <div
-              role="note"
-              className="mt-5 rounded-lg border border-amber-300 bg-amber-50 p-3 text-left text-sm text-amber-900"
-            >
-              Parece que has abierto el enlace desde otra app. Si el micrófono falla, ábrelo en
-              Safari o Chrome.
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                className="mt-2 w-full"
-                onClick={copiarEnlace}
-              >
-                {copiado ? "Enlace copiado: pégalo en Safari o Chrome" : "Copiar enlace"}
-              </Button>
-            </div>
-          )}
-
-          <Button
-            type="button"
-            size="lg"
-            onClick={enLlamada ? colgar : iniciar}
-            disabled={fase === "conectando"}
-            variant={enLlamada ? "destructive" : "default"}
-            className="mx-auto mt-8 flex size-32 flex-col gap-1 rounded-full text-base"
-          >
-            {enLlamada ? <PhoneOff className="size-6" /> : <Mic className="size-6" />}
-            {enLlamada ? "Colgar" : "Hablar"}
-          </Button>
-          <p className="mt-4 min-h-6 text-sm font-medium" aria-live="polite">
-            {estado}
-          </p>
-          <p className="min-h-5 text-sm text-destructive" role="alert">
-            {error}
-          </p>
-          {error.includes("micrófono") && (
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              className="mt-2"
-              onClick={copiarEnlace}
-            >
-              {copiado ? "Enlace copiado" : "Copiar enlace para abrir en Safari/Chrome"}
-            </Button>
-          )}
-
-          <div className="mt-8 rounded-xl border bg-card p-5">
-            <p className="font-display text-2xl">
-              {probada ? "¿Te ha gustado?" : "¿Quieres esto en tu restaurante?"}
+      <main className="relative z-10 mx-auto flex w-full max-w-5xl flex-1 items-center px-5 py-10 md:py-16">
+        <div className="grid w-full items-center gap-10 md:grid-cols-[1.05fr_1fr] md:gap-14">
+          {/* Texto */}
+          <div className="text-center md:text-left">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
+              <Sparkles className="size-3.5 text-primary" /> Demo de voz
+            </span>
+            <h1 className="mt-5 font-display text-4xl leading-[1.05] sm:text-5xl lg:text-6xl">
+              Habla con tu futura <em className="text-primary">recepcionista.</em>
+            </h1>
+            <p className="mt-4 text-base text-muted-foreground md:max-w-md">
+              Llama como lo haría un cliente. Es una demostración: las reservas son de prueba.
             </p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Crea tu cuenta, da de alta tu restaurante y empieza a gestionar tus reservas.
-            </p>
-            <Button
-              asChild
-              size="lg"
-              className="mt-4 w-full"
-              variant={probada ? "default" : "outline"}
-            >
-              <Link to="/auth" search={{ modo: "registro" }}>
-                Registra tu restaurante
-              </Link>
-            </Button>
+
+            <ol className="mx-auto mt-6 max-w-sm space-y-3 text-left md:mx-0">
+              {pasos.map((t, i) => (
+                <li key={t} className="flex items-start gap-3 text-sm text-muted-foreground">
+                  <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-primary-soft text-xs font-semibold text-primary">
+                    {i + 1}
+                  </span>
+                  <span>{t}</span>
+                </li>
+              ))}
+            </ol>
           </div>
 
-          <p className="mt-6 text-xs text-muted-foreground">
-            Asistente virtual de demostración. No es una llamada telefónica real y no se graba el
-            audio.
-          </p>
+          {/* Tarjeta de llamada */}
+          <div className="mx-auto w-full max-w-md">
+            <div className="rounded-3xl border border-border bg-card p-6 text-center shadow-float sm:p-8">
+              {integrado && (
+                <div
+                  role="note"
+                  className="mb-6 rounded-xl border border-amber-300 bg-amber-50 p-3 text-left text-sm text-amber-900"
+                >
+                  Parece que has abierto el enlace desde otra app. Si el micrófono falla, ábrelo en
+                  Safari o Chrome.
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    className="mt-2 w-full"
+                    onClick={copiarEnlace}
+                  >
+                    {copiado ? "Enlace copiado: pégalo en Safari o Chrome" : "Copiar enlace"}
+                  </Button>
+                </div>
+              )}
+
+              <span
+                className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold ${
+                  enLlamada
+                    ? "bg-primary-soft text-primary"
+                    : conectando
+                      ? "bg-muted text-foreground"
+                      : "bg-muted text-muted-foreground"
+                }`}
+              >
+                <span
+                  className={`size-2 rounded-full ${
+                    enLlamada
+                      ? "animate-pulse bg-primary"
+                      : conectando
+                        ? "animate-pulse bg-amber-500"
+                        : "bg-muted-foreground/50"
+                  }`}
+                />
+                {etiqueta}
+              </span>
+
+              {/* Botón principal con ondas */}
+              <div className="relative mx-auto mt-8 flex size-44 items-center justify-center">
+                {enLlamada && (
+                  <>
+                    <span
+                      aria-hidden
+                      className={`absolute inset-0 animate-ping rounded-full ${
+                        hablando ? "bg-primary/25" : "bg-primary/10"
+                      }`}
+                      style={{ animationDuration: hablando ? "1.2s" : "2.4s" }}
+                    />
+                    <span
+                      aria-hidden
+                      className="absolute inset-3 rounded-full border border-primary/30"
+                    />
+                  </>
+                )}
+                <Button
+                  type="button"
+                  size="lg"
+                  onClick={enLlamada ? colgar : iniciar}
+                  disabled={conectando}
+                  variant={enLlamada ? "destructive" : "default"}
+                  aria-label={enLlamada ? "Colgar la llamada" : "Hablar con la recepcionista"}
+                  className="relative size-32 flex-col gap-1 rounded-full text-base shadow-float"
+                >
+                  {conectando ? (
+                    <Loader2 className="size-7 animate-spin" />
+                  ) : enLlamada ? (
+                    <PhoneOff className="size-7" />
+                  ) : (
+                    <Mic className="size-7" />
+                  )}
+                  {conectando ? "Conectando" : enLlamada ? "Colgar" : "Hablar"}
+                </Button>
+              </div>
+
+              <p className="mt-6 min-h-6 text-base font-medium" aria-live="polite">
+                {estado}
+              </p>
+              <p className="min-h-5 text-sm text-destructive" role="alert">
+                {error}
+              </p>
+              {error.includes("micrófono") && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="mt-2"
+                  onClick={copiarEnlace}
+                >
+                  {copiado ? "Enlace copiado" : "Copiar enlace para abrir en Safari/Chrome"}
+                </Button>
+              )}
+
+              <p className="mt-5 flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
+                <ShieldCheck className="size-3.5" /> No es una llamada real y no se graba el audio.
+              </p>
+            </div>
+
+            <div className="mt-5 rounded-2xl border border-border bg-card/80 p-5 text-center">
+              <p className="font-display text-2xl">
+                {probada ? "¿Te ha gustado?" : "¿La quieres en tu restaurante?"}
+              </p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Crea tu cuenta, da de alta tu restaurante y empieza a gestionar tus reservas.
+              </p>
+              <Button
+                asChild
+                size="lg"
+                className="mt-4 w-full"
+                variant={probada ? "default" : "outline"}
+              >
+                <Link to="/auth" search={{ modo: "registro" }}>
+                  Registra tu restaurante <ArrowRight />
+                </Link>
+              </Button>
+            </div>
+          </div>
         </div>
       </main>
     </div>
