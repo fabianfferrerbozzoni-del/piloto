@@ -3,6 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { LogOut } from "lucide-react";
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 
+import { PanelActivationBanner } from "@/components/contact/activation-notice";
 import { AppShell } from "@/components/layout/app-shell";
 import { LogoMark, Wordmark } from "@/components/layout/logo";
 import { Button } from "@/components/ui/button";
@@ -84,7 +85,18 @@ export function WorkspaceRoot({
   return (
     <WorkspaceContext.Provider value={value}>
       <PilotoProvider key={active.restaurantId} repository={repository} role={active.role}>
-        <AppShell>{children}</AppShell>
+        <AppShell
+          banner={
+            active.role === "propietario" ? (
+              <PanelActivationBanner
+                restaurantId={active.restaurantId}
+                restaurantName={active.restaurantName}
+              />
+            ) : null
+          }
+        >
+          {children}
+        </AppShell>
       </PilotoProvider>
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
         <DialogContent className="sm:rounded-2xl">

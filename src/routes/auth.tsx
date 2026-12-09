@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { z } from "zod";
 
 import { AuthLayout } from "@/components/auth/auth-layout";
+import { PostSignupNotice, SignupNotice } from "@/components/contact/activation-notice";
 import { Field } from "@/components/common/field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -114,6 +115,7 @@ function AuthPage() {
               ? `Hemos enviado un enlace de confirmación a ${email}. Ábrelo para activar tu cuenta.`
               : `Si existe una cuenta con ${email}, recibirás un enlace para crear una nueva contraseña.`}
           </p>
+          {sent === "confirmar" && <PostSignupNotice className="mt-6" />}
           <Button
             variant="outline"
             className="mt-8"
@@ -194,6 +196,8 @@ function AuthPage() {
           {mode === "entrar" ? "Entrar" : mode === "registro" ? "Crear cuenta" : "Enviar enlace"}
         </Button>
       </form>
+
+      {mode === "registro" && <SignupNotice />}
 
       <div className="mt-6 text-center text-sm">
         {mode === "entrar" ? (
