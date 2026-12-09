@@ -20,11 +20,14 @@ export function esNavegadorIntegrado(ua: string): boolean {
   return /iPhone|iPad|iPod/.test(ua) && /AppleWebKit/.test(ua) && !/Safari\//.test(ua);
 }
 
+export const AVISO_NAVEGADOR_INTEGRADO =
+  "Para usar el micrófono, abre esta página en Chrome o Safari. Desde la app de Google (o Instagram, WhatsApp…) no funciona.";
+
 export const MENSAJE_NAVEGADOR_INTEGRADO =
-  "Este navegador (el de una app como Google, WhatsApp o Instagram) no deja usar el micrófono. Abre el enlace en Safari o Chrome.";
+  "No se puede usar el micrófono desde aquí. Abre esta página en Chrome o Safari (puedes copiar el enlace con el botón de abajo) y vuelve a pulsar «Hablar».";
 
 export const MENSAJE_PERMISO_DENEGADO =
-  "No tenemos permiso para usar el micrófono. Permítelo en el aviso del navegador o en los ajustes del sitio y vuelve a pulsar «Hablar». Si estás dentro de otra app (Google, WhatsApp, Instagram…), abre el enlace en Safari o Chrome.";
+  "No tenemos permiso para usar el micrófono. Permítelo en el aviso del navegador o en los ajustes del sitio y vuelve a pulsar «Hablar». Si no te funciona, abre esta página en Chrome o Safari.";
 
 const NOMBRES_PERMISO = ["NotAllowedError", "SecurityError", "PermissionDeniedError"];
 
