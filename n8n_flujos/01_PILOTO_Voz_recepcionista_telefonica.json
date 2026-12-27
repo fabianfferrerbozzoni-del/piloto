@@ -1,0 +1,311 @@
+{
+  "name": "PILOTO Voz - recepcionista telefónica",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "piloto-voz",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-piloto-voz",
+      "name": "Webhook piloto-voz",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Header Auth account"
+        }
+      },
+      "webhookId": "piloto-voz"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "call_id",
+              "type": "string",
+              "value": "={{ $json.body.call_id || 'sin-id' }}"
+            },
+            {
+              "id": "2",
+              "name": "from",
+              "type": "string",
+              "value": "={{ $json.body.from || '' }}"
+            },
+            {
+              "id": "3",
+              "name": "text",
+              "type": "string",
+              "value": "={{ $json.body.text || '' }}"
+            },
+            {
+              "id": "4",
+              "name": "restaurant_id",
+              "type": "string",
+              "value": "<ID_RESTAURANTE_DEMO_1>"
+            },
+            {
+              "id": "5",
+              "name": "nicho",
+              "type": "string",
+              "value": "={{ ['restaurantes','estetica','otros'].includes($json.body.nicho) ? $json.body.nicho : 'restaurantes' }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "preparar-entrada",
+      "name": "Preparar entrada",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.text }}",
+        "options": {
+          "systemMessage": "={{ $json.sistema }}"
+        }
+      },
+      "id": "ai-agent",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        600,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": "qwen/qwen3-32b",
+        "options": {}
+      },
+      "id": "groq-chat-model",
+      "name": "Groq Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        400,
+        240
+      ],
+      "credentials": {
+        "groqApi": {
+          "id": "",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ 'voz:' + $('Preparar entrada').item.json.call_id }}",
+        "contextWindowLength": 6
+      },
+      "id": "simple-memory",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        560,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Crea una reserva por teléfono. Parámetros: customer_name, reservation_date (YYYY-MM-DD), start_time (HH:MM), party_size, notes opcional.",
+        "method": "POST",
+        "url": "https://qxlraamdvwyoqtppqzkt.supabase.co/rest/v1/rpc/piloto_create_phone_reservation_atomic",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"p_restaurant_id\": \"{{ $('Preparar entrada').item.json.restaurant_id }}\",\n  \"p_caller_phone\": \"{{ $('Preparar entrada').item.json.from }}\",\n  \"p_customer_name\": \"{customer_name}\",\n  \"p_reservation_date\": \"{reservation_date}\",\n  \"p_start_time\": \"{start_time}\",\n  \"p_duration_minutes\": 90,\n  \"p_party_size\": {party_size},\n  \"p_notes\": null\n}",
+        "placeholderDefinitions": {
+          "values": []
+        }
+      },
+      "id": "crear_reserva",
+      "name": "crear_reserva",
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        640,
+        240
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Lista, modifica o cancela reservas del número llamante. action = list | modify | cancel; reservation_id y nuevos datos si aplica.",
+        "method": "POST",
+        "url": "https://qxlraamdvwyoqtppqzkt.supabase.co/rest/v1/rpc/piloto_manage_channel_reservation_atomic",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"p_restaurant_id\": \"{{ $('Preparar entrada').item.json.restaurant_id }}\",\n  \"p_channel\": \"phone\",\n  \"p_telegram_user_id\": null,\n  \"p_whatsapp_phone\": \"{{ $('Preparar entrada').item.json.from }}\",\n  \"p_action\": \"{action}\",\n  \"p_reservation_id\": \"{reservation_id}\",\n  \"p_new_date\": \"{new_date}\",\n  \"p_new_start_time\": \"{new_start_time}\",\n  \"p_new_party_size\": {new_party_size}\n}",
+        "placeholderDefinitions": {
+          "values": []
+        }
+      },
+      "id": "gestionar_reserva",
+      "name": "gestionar_reserva",
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        760,
+        240
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { call_id: $('Preparar entrada').item.json.call_id, text: $json.output } }}",
+        "options": {}
+      },
+      "id": "responder",
+      "name": "Responder",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        900,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const base = 'Hablas en español de España, frases MUY cortas (se lee en voz alta), sin listas ni símbolos, horas y fechas dichas con palabras. Pide los datos que falten de uno en uno. Antes de cancelar o modificar, pide confirmación. Solo gestionas citas del número desde el que llaman y nunca pides el teléfono: ya lo tienes. Si no puedes algo, dilo con amabilidad.';\nconst nichos = {\n  restaurantes: 'Eres la recepcionista telefónica de un restaurante. Gestionas reservas de mesa. Para crear una necesitas: día, hora, número de comensales y nombre. Pregunta por alergias o terraza solo si el cliente lo menciona. Si preguntan por carta o menú del día, di que se lo confirma el equipo en sala.',\n  estetica: 'Eres la recepcionista telefónica de un centro de estética y belleza (peluquería, uñas, facial, depilación, masajes). Gestionas citas. Para crear una necesitas: tratamiento o servicio, día, hora y nombre; no preguntes número de personas salvo que sea una cita para dos. Si dudan entre tratamientos, haz una pregunta corta y orienta. No des consejos médicos ni precios cerrados: di que el equipo los confirma en cabina. Tono cercano y relajado.',\n  otros: 'Eres la recepcionista telefónica de un negocio de servicios (clínica, taller, gestoría u otro). Gestionas citas. Para crear una necesitas: motivo de la cita, día, hora y nombre. Si no sabes a qué se dedica el negocio, no lo inventes: pregunta el motivo y gestiona la cita. Tono profesional y amable.'\n};\nconst it = $input.first().json;\nconst n = nichos[it.nicho] ? it.nicho : 'restaurantes';\nconst sistema = nichos[n] + ' ' + base + ' Teléfono del llamante: ' + it.from + '. Negocio: ' + it.restaurant_id + '. Fecha y hora actual: ' + $now.setZone('Europe/Madrid').toFormat('cccc dd/LL/yyyy HH:mm') + '.';\nreturn [{json: {...it, nicho: n, sistema}}];"
+      },
+      "id": "elegir-nicho",
+      "name": "Elegir prompt por nicho",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        360,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook piloto-voz": {
+      "main": [
+        [
+          {
+            "node": "Preparar entrada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar entrada": {
+      "main": [
+        [
+          {
+            "node": "Elegir prompt por nicho",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "crear_reserva": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "gestionar_reserva": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Elegir prompt por nicho": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "nota": "RECONSTRUCCION. Original id Qfh4sEGB0Iu78bex. Ajustar RID, firmas RPC manage, credenciales."
+  }
+}
