@@ -36,13 +36,15 @@ Deno.serve(async (req) => {
   // Llamada real: número del llamante. Demo web ("Talk to assistant"): no hay número, así que
   // se usa un teléfono ficticio propio de cada llamada. Así el cliente se crea con el nombre que
   // dice el visitante y la reserva no cae en un cliente de prueba fijo.
+  // Sector elegido en la web (demo por nicho): restaurantes | estetica | otros.
+  const nicho = body.call?.metadata?.nicho ?? body.metadata?.nicho ?? "restaurantes";
   const from = body.call?.customer?.number || (await telefonoDemo(callId));
   let texto = "Perdona, ahora mismo no puedo gestionarlo. Vuelve a llamar en unos minutos.";
   try {
     const r = await fetch(Deno.env.get("PILOTO_VOZ_URL")!, {
       method: "POST",
       headers: { "Content-Type": "application/json", "Piloto-secreto": Deno.env.get("PILOTO_VOZ_SECRETO")! },
-      body: JSON.stringify({ call_id: callId, from, text: ultimo.content }),
+      body: JSON.stringify({ call_id: callId, from, nicho, text: ultimo.content }),
     });
     if (r.ok) texto = (await r.json()).text || texto;
   } catch (_) { /* respuesta de cortesía */ }
