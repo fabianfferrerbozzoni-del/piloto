@@ -12,6 +12,10 @@ describe("App routing", () => {
 
     for (const path of [
       "/",
+      "/demo",
+      "/restaurantes",
+      "/estetica",
+      "/otros",
       "/auth",
       "/restablecer",
       "/panel",
