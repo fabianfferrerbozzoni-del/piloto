@@ -1,4 +1,4 @@
--- PILOTO · Agenda de citas para los nichos "estetica" y "otros"  (BORRADOR, no aplicado)
+-- PILOTO · Agenda de citas para los nichos "estetica" y "otros"  (aplicado en producción el 2026-12-27)
 --
 -- Idea: el "negocio" sigue siendo una fila de public.restaurants (mismos miembros, roles,
 -- clientes y RLS). Solo cambia su `niche`:

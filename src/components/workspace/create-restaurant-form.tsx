@@ -1,4 +1,3 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
 import { useState } from "react";
 import { z } from "zod";
 
@@ -108,10 +107,7 @@ export function CreateRestaurantForm({
     const { data, error } =
       niche === "restaurantes"
         ? await supabase.rpc("create_restaurant", args)
-        : ((await (supabase as unknown as SupabaseClient).rpc("create_business", {
-            ...args,
-            _niche: niche,
-          })) as { data: string | null; error: unknown });
+        : await supabase.rpc("create_business", { ...args, _niche: niche });
     setSaving(false);
     if (error || !data) {
       setServerError(friendlyError(error));

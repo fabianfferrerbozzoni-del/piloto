@@ -1,5 +1,4 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
-
+import type { Database } from "@/integrations/supabase/types";
 import { toMinutes } from "@/lib/domain/rules";
 import type {
   Appointment,
@@ -18,43 +17,10 @@ import {
   statusToDb,
 } from "./mappers";
 
-/**
- * Agenda tables (services, professionals, appointments) come from the draft migration
- * supabase/migrations/drafts/20261227120000_piloto_agenda_nichos.sql and are not in the
- * generated Supabase types yet, so rows are typed here and the client is used untyped.
- */
-export type AgendaClient = SupabaseClient;
-
-export interface ServiceRow {
-  id: string;
-  restaurant_id: string;
-  name: string;
-  duration_min: number;
-  price_cents: number | null;
-  active: boolean;
-  sort_order: number;
-}
-export interface ProfessionalRow {
-  id: string;
-  restaurant_id: string;
-  name: string;
-  active: boolean;
-  sort_order: number;
-}
-export interface AppointmentRow {
-  id: string;
-  restaurant_id: string;
-  customer_id: string | null;
-  service_id: string | null;
-  professional_id: string | null;
-  appointment_date: string;
-  start_time: string;
-  end_time: string;
-  status: string;
-  source: string;
-  notes: string | null;
-  created_at: string;
-}
+type Tables = Database["public"]["Tables"];
+export type ServiceRow = Tables["services"]["Row"];
+export type ProfessionalRow = Tables["professionals"]["Row"];
+export type AppointmentRow = Tables["appointments"]["Row"];
 
 export const serviceFromRow = (r: ServiceRow): Service => ({
   id: r.id,
@@ -66,7 +32,7 @@ export const serviceFromRow = (r: ServiceRow): Service => ({
   sortOrder: r.sort_order,
 });
 
-export const serviceToRow = (s: Service): ServiceRow => ({
+export const serviceToRow = (s: Service): Tables["services"]["Insert"] => ({
   id: s.id,
   restaurant_id: s.restaurantId,
   name: s.name,
@@ -84,7 +50,7 @@ export const professionalFromRow = (r: ProfessionalRow): Professional => ({
   sortOrder: r.sort_order,
 });
 
-export const professionalToRow = (p: Professional): ProfessionalRow => ({
+export const professionalToRow = (p: Professional): Tables["professionals"]["Insert"] => ({
   id: p.id,
   restaurant_id: p.restaurantId,
   name: p.name,
@@ -111,7 +77,7 @@ export function appointmentFromRow(r: AppointmentRow): Appointment {
   };
 }
 
-export const appointmentToRow = (a: Appointment): Omit<AppointmentRow, "created_at"> => ({
+export const appointmentToRow = (a: Appointment): Tables["appointments"]["Insert"] => ({
   id: a.id,
   restaurant_id: a.restaurantId,
   customer_id: a.customerId || null,

@@ -13,10 +13,6 @@ import {
   professionalToRow,
   serviceFromRow,
   serviceToRow,
-  type AgendaClient,
-  type AppointmentRow,
-  type ProfessionalRow,
-  type ServiceRow,
 } from "./agenda";
 import {
   customerFromRow,
@@ -68,8 +64,6 @@ export function createSupabaseRepository(
 ): PilotoRepository {
   const isAdmin = role !== "empleado";
   const agenda = usaAgenda(niche);
-  // Las tablas de agenda aún no están en los tipos generados de Supabase.
-  const loose = supabase as unknown as AgendaClient;
 
   async function loadTeam(): Promise<TeamMember[]> {
     if (!isAdmin) return [];
@@ -87,18 +81,10 @@ export function createSupabaseRepository(
   async function loadAgenda(from: string, to: string) {
     if (!agenda) return { services: [], professionals: [], appointments: [] };
     const [services, professionals, appointments] = await Promise.all([
-      loose
-        .from("services")
-        .select("*")
-        .eq("restaurant_id", restaurantId)
-        .then(must<ServiceRow[]>),
-      loose
-        .from("professionals")
-        .select("*")
-        .eq("restaurant_id", restaurantId)
-        .then(must<ProfessionalRow[]>),
-      fetchAll<AppointmentRow>((a, b) =>
-        loose
+      supabase.from("services").select("*").eq("restaurant_id", restaurantId).then(must),
+      supabase.from("professionals").select("*").eq("restaurant_id", restaurantId).then(must),
+      fetchAll((a, b) =>
+        supabase
           .from("appointments")
           .select("*")
           .eq("restaurant_id", restaurantId)
@@ -278,18 +264,16 @@ export function createSupabaseRepository(
 
     async saveService(service) {
       return serviceFromRow(
-        must<ServiceRow>(
-          await loose.from("services").upsert(serviceToRow(service)).select().single(),
-        ),
+        must(await supabase.from("services").upsert(serviceToRow(service)).select().single()),
       );
     },
     async deleteService(id) {
-      must(await loose.from("services").delete().eq("id", id).eq("restaurant_id", restaurantId));
+      must(await supabase.from("services").delete().eq("id", id).eq("restaurant_id", restaurantId));
     },
     async saveProfessional(professional) {
       return professionalFromRow(
-        must<ProfessionalRow>(
-          await loose
+        must(
+          await supabase
             .from("professionals")
             .upsert(professionalToRow(professional))
             .select()
@@ -299,19 +283,27 @@ export function createSupabaseRepository(
     },
     async deleteProfessional(id) {
       must(
-        await loose.from("professionals").delete().eq("id", id).eq("restaurant_id", restaurantId),
+        await supabase
+          .from("professionals")
+          .delete()
+          .eq("id", id)
+          .eq("restaurant_id", restaurantId),
       );
     },
     async saveAppointment(appointment) {
       return appointmentFromRow(
-        must<AppointmentRow>(
-          await loose.from("appointments").upsert(appointmentToRow(appointment)).select().single(),
+        must(
+          await supabase
+            .from("appointments")
+            .upsert(appointmentToRow(appointment))
+            .select()
+            .single(),
         ),
       );
     },
     async deleteAppointment(id) {
       must(
-        await loose.from("appointments").delete().eq("id", id).eq("restaurant_id", restaurantId),
+        await supabase.from("appointments").delete().eq("id", id).eq("restaurant_id", restaurantId),
       );
     },
 

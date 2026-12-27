@@ -104,7 +104,7 @@ export function crossesMidnight(start: string, durationMin: number): boolean {
 // ---- Rows ↔ domain --------------------------------------------------------
 
 function nicheOf(r: RestaurantRow): Restaurant["niche"] {
-  const niche = (r as RestaurantRow & { niche?: unknown }).niche;
+  const niche = r.niche;
   return esNichoId(niche) ? niche : "restaurantes";
 }
 
