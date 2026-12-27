@@ -17,10 +17,12 @@ import { Route as EsteticaRouteImport } from './routes/estetica'
 import { Route as OtrosRouteImport } from './routes/otros'
 import { Route as RestablecerRouteImport } from './routes/restablecer'
 import { Route as RestaurantesRouteImport } from './routes/restaurantes'
+import { Route as AuthenticatedAgendaRouteImport } from './routes/_authenticated/agenda'
 import { Route as AuthenticatedConfiguracionRouteImport } from './routes/_authenticated/configuracion'
 import { Route as AuthenticatedMesasRouteImport } from './routes/_authenticated/mesas'
 import { Route as AuthenticatedPanelRouteImport } from './routes/_authenticated/panel'
 import { Route as AuthenticatedReservasRouteImport } from './routes/_authenticated/reservas'
+import { Route as AuthenticatedServiciosRouteImport } from './routes/_authenticated/servicios'
 import { Route as AuthenticatedClientesIndexRouteImport } from './routes/_authenticated/clientes.index'
 import { Route as AuthenticatedClientesClienteIdRouteImport } from './routes/_authenticated/clientes.$clienteId'
 
@@ -63,6 +65,11 @@ const RestaurantesRoute = RestaurantesRouteImport.update({
   path: '/restaurantes',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAgendaRoute = AuthenticatedAgendaRouteImport.update({
+  id: '/agenda',
+  path: '/agenda',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedConfiguracionRoute =
   AuthenticatedConfiguracionRouteImport.update({
     id: '/configuracion',
@@ -82,6 +89,11 @@ const AuthenticatedPanelRoute = AuthenticatedPanelRouteImport.update({
 const AuthenticatedReservasRoute = AuthenticatedReservasRouteImport.update({
   id: '/reservas',
   path: '/reservas',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedServiciosRoute = AuthenticatedServiciosRouteImport.update({
+  id: '/servicios',
+  path: '/servicios',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedClientesIndexRoute =
@@ -105,10 +117,12 @@ export interface FileRoutesByFullPath {
   '/otros': typeof OtrosRoute
   '/restablecer': typeof RestablecerRoute
   '/restaurantes': typeof RestaurantesRoute
+  '/agenda': typeof AuthenticatedAgendaRoute
   '/configuracion': typeof AuthenticatedConfiguracionRoute
   '/mesas': typeof AuthenticatedMesasRoute
   '/panel': typeof AuthenticatedPanelRoute
   '/reservas': typeof AuthenticatedReservasRoute
+  '/servicios': typeof AuthenticatedServiciosRoute
   '/clientes/$clienteId': typeof AuthenticatedClientesClienteIdRoute
   '/clientes/': typeof AuthenticatedClientesIndexRoute
 }
@@ -120,10 +134,12 @@ export interface FileRoutesByTo {
   '/otros': typeof OtrosRoute
   '/restablecer': typeof RestablecerRoute
   '/restaurantes': typeof RestaurantesRoute
+  '/agenda': typeof AuthenticatedAgendaRoute
   '/configuracion': typeof AuthenticatedConfiguracionRoute
   '/mesas': typeof AuthenticatedMesasRoute
   '/panel': typeof AuthenticatedPanelRoute
   '/reservas': typeof AuthenticatedReservasRoute
+  '/servicios': typeof AuthenticatedServiciosRoute
   '/clientes/$clienteId': typeof AuthenticatedClientesClienteIdRoute
   '/clientes': typeof AuthenticatedClientesIndexRoute
 }
@@ -137,10 +153,12 @@ export interface FileRoutesById {
   '/otros': typeof OtrosRoute
   '/restablecer': typeof RestablecerRoute
   '/restaurantes': typeof RestaurantesRoute
+  '/_authenticated/agenda': typeof AuthenticatedAgendaRoute
   '/_authenticated/configuracion': typeof AuthenticatedConfiguracionRoute
   '/_authenticated/mesas': typeof AuthenticatedMesasRoute
   '/_authenticated/panel': typeof AuthenticatedPanelRoute
   '/_authenticated/reservas': typeof AuthenticatedReservasRoute
+  '/_authenticated/servicios': typeof AuthenticatedServiciosRoute
   '/_authenticated/clientes/$clienteId': typeof AuthenticatedClientesClienteIdRoute
   '/_authenticated/clientes/': typeof AuthenticatedClientesIndexRoute
 }
@@ -154,10 +172,12 @@ export interface FileRouteTypes {
     | '/otros'
     | '/restablecer'
     | '/restaurantes'
+    | '/agenda'
     | '/configuracion'
     | '/mesas'
     | '/panel'
     | '/reservas'
+    | '/servicios'
     | '/clientes/$clienteId'
     | '/clientes/'
   fileRoutesByTo: FileRoutesByTo
@@ -169,10 +189,12 @@ export interface FileRouteTypes {
     | '/otros'
     | '/restablecer'
     | '/restaurantes'
+    | '/agenda'
     | '/configuracion'
     | '/mesas'
     | '/panel'
     | '/reservas'
+    | '/servicios'
     | '/clientes/$clienteId'
     | '/clientes'
   id:
@@ -185,10 +207,12 @@ export interface FileRouteTypes {
     | '/otros'
     | '/restablecer'
     | '/restaurantes'
+    | '/_authenticated/agenda'
     | '/_authenticated/configuracion'
     | '/_authenticated/mesas'
     | '/_authenticated/panel'
     | '/_authenticated/reservas'
+    | '/_authenticated/servicios'
     | '/_authenticated/clientes/$clienteId'
     | '/_authenticated/clientes/'
   fileRoutesById: FileRoutesById
@@ -262,6 +286,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RestaurantesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/agenda': {
+      id: '/_authenticated/agenda'
+      path: '/agenda'
+      fullPath: '/agenda'
+      preLoaderRoute: typeof AuthenticatedAgendaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/configuracion': {
       id: '/_authenticated/configuracion'
       path: '/configuracion'
@@ -290,6 +321,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedReservasRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/servicios': {
+      id: '/_authenticated/servicios'
+      path: '/servicios'
+      fullPath: '/servicios'
+      preLoaderRoute: typeof AuthenticatedServiciosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/clientes/': {
       id: '/_authenticated/clientes/'
       path: '/clientes'
@@ -308,19 +346,23 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAgendaRoute: typeof AuthenticatedAgendaRoute
   AuthenticatedConfiguracionRoute: typeof AuthenticatedConfiguracionRoute
   AuthenticatedMesasRoute: typeof AuthenticatedMesasRoute
   AuthenticatedPanelRoute: typeof AuthenticatedPanelRoute
   AuthenticatedReservasRoute: typeof AuthenticatedReservasRoute
+  AuthenticatedServiciosRoute: typeof AuthenticatedServiciosRoute
   AuthenticatedClientesClienteIdRoute: typeof AuthenticatedClientesClienteIdRoute
   AuthenticatedClientesIndexRoute: typeof AuthenticatedClientesIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAgendaRoute: AuthenticatedAgendaRoute,
   AuthenticatedConfiguracionRoute: AuthenticatedConfiguracionRoute,
   AuthenticatedMesasRoute: AuthenticatedMesasRoute,
   AuthenticatedPanelRoute: AuthenticatedPanelRoute,
   AuthenticatedReservasRoute: AuthenticatedReservasRoute,
+  AuthenticatedServiciosRoute: AuthenticatedServiciosRoute,
   AuthenticatedClientesClienteIdRoute: AuthenticatedClientesClienteIdRoute,
   AuthenticatedClientesIndexRoute: AuthenticatedClientesIndexRoute,
 }

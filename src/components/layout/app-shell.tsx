@@ -6,7 +6,8 @@ import { usePiloto } from "@/lib/data/piloto-store";
 import { cn } from "@/lib/utils";
 
 import { LogoMark, Wordmark } from "./logo";
-import { NAV_ITEMS } from "./nav-items";
+import { navItemsFor } from "./nav-items";
+import { NEGOCIO, type NichoId } from "@/lib/niches";
 
 function useIsActive() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -14,13 +15,22 @@ function useIsActive() {
     exact ? pathname === to : pathname === to || pathname.startsWith(`${to}/`);
 }
 
-export function AppShell({ children, banner }: { children: ReactNode; banner?: ReactNode }) {
+export function AppShell({
+  children,
+  banner,
+  niche = "restaurantes",
+}: {
+  children: ReactNode;
+  banner?: ReactNode;
+  niche?: NichoId;
+}) {
+  const NAV_ITEMS = navItemsFor(niche);
   const isActive = useIsActive();
   const { data } = usePiloto();
-  const restaurantName = data?.restaurant.name || "Tu restaurante";
+  const restaurantName = data?.restaurant.name || `Tu ${NEGOCIO[niche].nombre}`;
 
   return (
-    <div className="flex min-h-screen w-full bg-background">
+    <div className={`tema-${niche} flex min-h-screen w-full bg-background`}>
       {/* Desktop & tablet side navigation */}
       <aside className="sticky top-0 hidden h-screen w-[4.5rem] shrink-0 flex-col bg-sidebar text-sidebar-foreground md:flex lg:w-64">
         <div className="flex h-20 items-center gap-3 px-5">
@@ -30,7 +40,7 @@ export function AppShell({ children, banner }: { children: ReactNode; banner?: R
 
         <div className="mx-3 mb-6 hidden rounded-lg border border-sidebar-border bg-sidebar-accent/60 px-3 py-2.5 lg:block">
           <p className="text-[0.65rem] uppercase tracking-[0.12em] text-sidebar-muted">
-            Restaurante
+            {NEGOCIO[niche].nombre}
           </p>
           <p className="truncate text-sm font-medium text-sidebar-accent-foreground">
             {restaurantName}

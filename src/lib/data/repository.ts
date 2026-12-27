@@ -1,10 +1,13 @@
 import type {
+  Appointment,
   Customer,
   DiningTable,
   OpeningDay,
+  Professional,
   Reservation,
   Restaurant,
   Role,
+  Service,
   TeamMember,
   WorkspaceData,
   Zone,
@@ -33,6 +36,13 @@ export interface PilotoRepository {
 
   saveReservation(reservation: Reservation): Promise<Reservation>;
   deleteReservation(id: string): Promise<void>;
+
+  saveService(service: Service): Promise<Service>;
+  deleteService(id: string): Promise<void>;
+  saveProfessional(professional: Professional): Promise<Professional>;
+  deleteProfessional(id: string): Promise<void>;
+  saveAppointment(appointment: Appointment): Promise<Appointment>;
+  deleteAppointment(id: string): Promise<void>;
 
   listTeam(): Promise<TeamMember[]>;
   addMember(email: string, role: Role): Promise<TeamMember[]>;

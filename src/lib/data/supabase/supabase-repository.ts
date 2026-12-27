@@ -3,8 +3,21 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { toISODate } from "@/lib/domain/dates";
 import type { Role, TeamMember, WorkspaceData } from "@/lib/domain/types";
+import { usaAgenda, type NichoId } from "@/lib/niches";
 
 import type { PilotoRepository } from "../repository";
+import {
+  appointmentFromRow,
+  appointmentToRow,
+  professionalFromRow,
+  professionalToRow,
+  serviceFromRow,
+  serviceToRow,
+  type AgendaClient,
+  type AppointmentRow,
+  type ProfessionalRow,
+  type ServiceRow,
+} from "./agenda";
 import {
   customerFromRow,
   customerToRow,
@@ -51,8 +64,12 @@ export function createSupabaseRepository(
   supabase: Client,
   restaurantId: string,
   role: Role,
+  niche: NichoId = "restaurantes",
 ): PilotoRepository {
   const isAdmin = role !== "empleado";
+  const agenda = usaAgenda(niche);
+  // Las tablas de agenda aún no están en los tipos generados de Supabase.
+  const loose = supabase as unknown as AgendaClient;
 
   async function loadTeam(): Promise<TeamMember[]> {
     if (!isAdmin) return [];
@@ -67,21 +84,75 @@ export function createSupabaseRepository(
     }));
   }
 
+  async function loadAgenda(from: string, to: string) {
+    if (!agenda) return { services: [], professionals: [], appointments: [] };
+    const [services, professionals, appointments] = await Promise.all([
+      loose
+        .from("services")
+        .select("*")
+        .eq("restaurant_id", restaurantId)
+        .then(must<ServiceRow[]>),
+      loose
+        .from("professionals")
+        .select("*")
+        .eq("restaurant_id", restaurantId)
+        .then(must<ProfessionalRow[]>),
+      fetchAll<AppointmentRow>((a, b) =>
+        loose
+          .from("appointments")
+          .select("*")
+          .eq("restaurant_id", restaurantId)
+          .gte("appointment_date", from)
+          .lte("appointment_date", to)
+          .order("id")
+          .range(a, b),
+      ),
+    ]);
+    return {
+      services: services.map(serviceFromRow),
+      professionals: professionals.map(professionalFromRow),
+      appointments: appointments.map(appointmentFromRow),
+    };
+  }
+
   return {
     subscribeToWorkspaceChanges(onChange) {
       const channel = supabase
         .channel(`piloto-workspace-${restaurantId}`)
         .on(
           "postgres_changes",
-          { event: "*", schema: "public", table: "reservations", filter: `restaurant_id=eq.${restaurantId}` },
+          {
+            event: "*",
+            schema: "public",
+            table: "reservations",
+            filter: `restaurant_id=eq.${restaurantId}`,
+          },
           onChange,
         )
         .on(
           "postgres_changes",
-          { event: "*", schema: "public", table: "customers", filter: `restaurant_id=eq.${restaurantId}` },
+          {
+            event: "*",
+            schema: "public",
+            table: "customers",
+            filter: `restaurant_id=eq.${restaurantId}`,
+          },
           onChange,
-        )
-        .subscribe();
+        );
+
+      if (agenda) {
+        channel.on(
+          "postgres_changes",
+          {
+            event: "*",
+            schema: "public",
+            table: "appointments",
+            filter: `restaurant_id=eq.${restaurantId}`,
+          },
+          onChange,
+        );
+      }
+      channel.subscribe();
 
       return () => {
         void supabase.removeChannel(channel);
@@ -93,31 +164,33 @@ export function createSupabaseRepository(
       const from = toISODate(new Date(now.getTime() - PAST_DAYS * 86_400_000));
       const to = toISODate(new Date(now.getTime() + FUTURE_DAYS * 86_400_000));
 
-      const [restaurant, zones, tables, customers, reservations, hours, team] = await Promise.all([
-        supabase.from("restaurants").select("*").eq("id", restaurantId).single().then(must),
-        supabase.from("zones").select("*").eq("restaurant_id", restaurantId).then(must),
-        supabase.from("tables").select("*").eq("restaurant_id", restaurantId).then(must),
-        fetchAll((a, b) =>
-          supabase
-            .from("customers")
-            .select("*")
-            .eq("restaurant_id", restaurantId)
-            .order("id")
-            .range(a, b),
-        ),
-        fetchAll((a, b) =>
-          supabase
-            .from("reservations")
-            .select("*")
-            .eq("restaurant_id", restaurantId)
-            .gte("reservation_date", from)
-            .lte("reservation_date", to)
-            .order("id")
-            .range(a, b),
-        ),
-        supabase.from("opening_hours").select("*").eq("restaurant_id", restaurantId).then(must),
-        loadTeam(),
-      ]);
+      const [restaurant, zones, tables, customers, reservations, hours, team, agendaRows] =
+        await Promise.all([
+          supabase.from("restaurants").select("*").eq("id", restaurantId).single().then(must),
+          supabase.from("zones").select("*").eq("restaurant_id", restaurantId).then(must),
+          supabase.from("tables").select("*").eq("restaurant_id", restaurantId).then(must),
+          fetchAll((a, b) =>
+            supabase
+              .from("customers")
+              .select("*")
+              .eq("restaurant_id", restaurantId)
+              .order("id")
+              .range(a, b),
+          ),
+          fetchAll((a, b) =>
+            supabase
+              .from("reservations")
+              .select("*")
+              .eq("restaurant_id", restaurantId)
+              .gte("reservation_date", from)
+              .lte("reservation_date", to)
+              .order("id")
+              .range(a, b),
+          ),
+          supabase.from("opening_hours").select("*").eq("restaurant_id", restaurantId).then(must),
+          loadTeam(),
+          loadAgenda(from, to),
+        ]);
 
       return {
         restaurant: restaurantFromRow(restaurant as RestaurantRow),
@@ -127,6 +200,7 @@ export function createSupabaseRepository(
         reservations: reservations.map(reservationFromRow),
         hours: hoursFromRows(hours),
         team,
+        ...agendaRows,
       };
     },
 
@@ -199,6 +273,45 @@ export function createSupabaseRepository(
     async deleteReservation(id) {
       must(
         await supabase.from("reservations").delete().eq("id", id).eq("restaurant_id", restaurantId),
+      );
+    },
+
+    async saveService(service) {
+      return serviceFromRow(
+        must<ServiceRow>(
+          await loose.from("services").upsert(serviceToRow(service)).select().single(),
+        ),
+      );
+    },
+    async deleteService(id) {
+      must(await loose.from("services").delete().eq("id", id).eq("restaurant_id", restaurantId));
+    },
+    async saveProfessional(professional) {
+      return professionalFromRow(
+        must<ProfessionalRow>(
+          await loose
+            .from("professionals")
+            .upsert(professionalToRow(professional))
+            .select()
+            .single(),
+        ),
+      );
+    },
+    async deleteProfessional(id) {
+      must(
+        await loose.from("professionals").delete().eq("id", id).eq("restaurant_id", restaurantId),
+      );
+    },
+    async saveAppointment(appointment) {
+      return appointmentFromRow(
+        must<AppointmentRow>(
+          await loose.from("appointments").upsert(appointmentToRow(appointment)).select().single(),
+        ),
+      );
+    },
+    async deleteAppointment(id) {
+      must(
+        await loose.from("appointments").delete().eq("id", id).eq("restaurant_id", restaurantId),
       );
     },
 

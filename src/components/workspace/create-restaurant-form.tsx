@@ -1,3 +1,4 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { useState } from "react";
 import { z } from "zod";
 
@@ -6,9 +7,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { friendlyError } from "@/lib/data/supabase/mappers";
+import { NEGOCIO, NICHO_LISTA, type NichoId } from "@/lib/niches";
+import { cn } from "@/lib/utils";
 
 const schema = z.object({
-  name: z.string().trim().min(1, "Indica el nombre del restaurante").max(120),
+  name: z.string().trim().min(1, "Indica el nombre del negocio").max(120),
   phone: z.union([
     z.literal(""),
     z
@@ -30,13 +33,50 @@ function browserTimeZone(): string {
   }
 }
 
+/** Elige el tipo de negocio: restaurante (mesas) o agenda de citas (estética, otros). */
+export function NichoPicker({
+  value,
+  onChange,
+}: {
+  value: NichoId;
+  onChange: (n: NichoId) => void;
+}) {
+  return (
+    <div className="grid gap-2 sm:grid-cols-3" role="radiogroup" aria-label="Tipo de negocio">
+      {NICHO_LISTA.map((n) => (
+        <button
+          key={n.id}
+          type="button"
+          role="radio"
+          aria-checked={value === n.id}
+          onClick={() => onChange(n.id)}
+          className={cn(
+            "rounded-lg border px-3 py-2.5 text-left text-sm transition-colors",
+            value === n.id
+              ? "border-primary bg-primary-soft text-foreground"
+              : "bg-card text-muted-foreground hover:text-foreground",
+          )}
+        >
+          <span className="block font-medium">{n.nombre}</span>
+          <span className="mt-0.5 block text-xs">
+            {n.id === "restaurantes" ? "Reservas y mesas" : "Agenda de citas"}
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function CreateRestaurantForm({
   onCreated,
-  submitLabel = "Crear restaurante",
+  niche = "restaurantes",
+  submitLabel,
 }: {
   onCreated: (restaurantId: string) => void;
+  niche?: NichoId;
   submitLabel?: string;
 }) {
+  const textos = NEGOCIO[niche];
   const [form, setForm] = useState<Form>({ name: "", phone: "", email: "", address: "" });
   const [errors, setErrors] = useState<Partial<Record<keyof Form, string>>>({});
   const [serverError, setServerError] = useState("");
@@ -57,13 +97,21 @@ export function CreateRestaurantForm({
     setErrors({});
     setServerError("");
     setSaving(true);
-    const { data, error } = await supabase.rpc("create_restaurant", {
+    const args = {
       _name: parsed.data.name,
       _phone: parsed.data.phone,
       _email: parsed.data.email,
       _address: parsed.data.address,
       _timezone: browserTimeZone(),
-    });
+    };
+    // Los restaurantes siguen usando la función de siempre; los demás nichos, create_business.
+    const { data, error } =
+      niche === "restaurantes"
+        ? await supabase.rpc("create_restaurant", args)
+        : ((await (supabase as unknown as SupabaseClient).rpc("create_business", {
+            ...args,
+            _niche: niche,
+          })) as { data: string | null; error: unknown });
     setSaving(false);
     if (error || !data) {
       setServerError(friendlyError(error));
@@ -74,7 +122,7 @@ export function CreateRestaurantForm({
 
   return (
     <form onSubmit={submit} className="grid gap-4" noValidate>
-      <Field label="Nombre del restaurante" htmlFor="cr-name" error={errors.name}>
+      <Field label={textos.campoNombre} htmlFor="cr-name" error={errors.name}>
         <Input id="cr-name" value={form.name} onChange={set("name")} autoFocus />
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
@@ -90,7 +138,7 @@ export function CreateRestaurantForm({
       </Field>
       {serverError && <p className="text-sm text-destructive">{serverError}</p>}
       <Button type="submit" size="lg" disabled={saving}>
-        {saving ? "Creando…" : submitLabel}
+        {saving ? "Creando…" : (submitLabel ?? textos.crear)}
       </Button>
     </form>
   );

@@ -6,6 +6,8 @@ import { HoursEditor } from "@/components/settings/hours-editor";
 import { RestaurantForm } from "@/components/settings/restaurant-form";
 import { TeamManager } from "@/components/settings/team-manager";
 import { ZonesTablesManager } from "@/components/settings/zones-tables-manager";
+import { useWorkspace } from "@/lib/data/piloto-store";
+import { NEGOCIO, usaAgenda } from "@/lib/niches";
 import { cn } from "@/lib/utils";
 
 const TABS = [
@@ -45,20 +47,25 @@ export const Route = createFileRoute("/_authenticated/configuracion")({
 function ConfiguracionPage() {
   const { tab = "restaurante" } = Route.useSearch();
   const navigate = useNavigate({ from: "/configuracion" });
+  const { restaurant } = useWorkspace();
+  const agenda = usaAgenda(restaurant.niche);
+  const nombre = NEGOCIO[restaurant.niche].nombre;
+  // Los negocios de agenda no tienen zonas ni mesas: sus servicios están en "Servicios y equipo".
+  const tabs = agenda ? TABS.filter((t) => t.id !== "mesas") : TABS;
 
   return (
     <Page>
       <PageHeader
         eyebrow="Ajustes"
         title="Configuración"
-        description="Todo lo que define cómo funciona tu restaurante en Atendia."
+        description={`Todo lo que define cómo funciona tu ${nombre} en Atendia.`}
       />
       <div className="grid gap-6 lg:grid-cols-[13rem_1fr]">
         <nav
           className="-mx-4 flex gap-1 overflow-x-auto px-4 sm:mx-0 sm:px-0 lg:flex-col"
           aria-label="Secciones de configuración"
         >
-          {TABS.map((t) => (
+          {tabs.map((t) => (
             <button
               key={t.id}
               type="button"
@@ -71,14 +78,14 @@ function ConfiguracionPage() {
               )}
             >
               <t.icon className={cn("size-4", tab === t.id && "text-primary")} />
-              {t.label}
+              {t.id === "restaurante" ? (agenda ? "Negocio" : t.label) : t.label}
             </button>
           ))}
         </nav>
         <div className="min-w-0">
           {tab === "restaurante" && <RestaurantForm />}
           {tab === "horarios" && <HoursEditor />}
-          {tab === "mesas" && <ZonesTablesManager />}
+          {tab === "mesas" && !agenda && <ZonesTablesManager />}
           {tab === "equipo" && <TeamManager />}
         </div>
       </div>

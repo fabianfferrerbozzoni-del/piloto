@@ -27,6 +27,8 @@ import { getTableStatus } from "@/lib/domain/rules";
 import type { Reservation, TableStatus } from "@/lib/domain/types";
 import { cn } from "@/lib/utils";
 
+import { RestaurantOnly } from "./-wrong-niche";
+
 export const Route = createFileRoute("/_authenticated/mesas")({
   head: () => ({
     meta: [
@@ -46,7 +48,9 @@ export const Route = createFileRoute("/_authenticated/mesas")({
   }),
   component: () => (
     <WorkspaceGate>
-      <MesasPage />
+      <RestaurantOnly>
+        <MesasPage />
+      </RestaurantOnly>
     </WorkspaceGate>
   ),
 });

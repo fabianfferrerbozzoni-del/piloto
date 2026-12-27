@@ -12,6 +12,7 @@ import {
 import { useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
+import { AgendaPanel } from "@/components/agenda/agenda-panel";
 import { EmptyState } from "@/components/common/empty-state";
 import { Page, PageHeader, WorkspaceGate } from "@/components/layout/page";
 import { ReservationDialog } from "@/components/reservations/reservation-dialog";
@@ -23,6 +24,7 @@ import { formatLongDate, nowTimeIn, plural } from "@/lib/domain/dates";
 import { CHANNEL_LABEL } from "@/lib/domain/labels";
 import { getTableStatus, toMinutes } from "@/lib/domain/rules";
 import type { Reservation, ReservationChannel } from "@/lib/domain/types";
+import { usaAgenda } from "@/lib/niches";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/panel")({
@@ -45,10 +47,16 @@ export const Route = createFileRoute("/_authenticated/panel")({
   }),
   component: () => (
     <WorkspaceGate>
-      <Dashboard />
+      <PanelByNiche />
     </WorkspaceGate>
   ),
 });
+
+/** Restaurantes ven reservas y mesas; estética y otros ven su agenda de citas. */
+function PanelByNiche() {
+  const { restaurant } = useWorkspace();
+  return usaAgenda(restaurant.niche) ? <AgendaPanel /> : <Dashboard />;
+}
 
 function Dashboard() {
   const ws = useWorkspace();

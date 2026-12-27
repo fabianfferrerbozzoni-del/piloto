@@ -21,6 +21,8 @@ describe("App routing", () => {
       "/panel",
       "/reservas",
       "/mesas",
+      "/agenda",
+      "/servicios",
       "/clientes",
       "/clientes/cliente-de-prueba",
       "/configuracion",

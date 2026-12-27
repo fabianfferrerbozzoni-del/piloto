@@ -321,7 +321,7 @@ export function VoiceDemo({ nicho: nichoId }: { nicho: NichoId }) {
                 className="mt-4 w-full"
                 variant={probada ? "default" : "outline"}
               >
-                <Link to="/auth" search={{ modo: "registro" }}>
+                <Link to="/auth" search={{ modo: "registro", nicho: nicho.id }}>
                   {nicho.demo.botonCta} <ArrowRight />
                 </Link>
               </Button>

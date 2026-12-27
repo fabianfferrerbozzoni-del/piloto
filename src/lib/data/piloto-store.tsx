@@ -13,12 +13,15 @@ import { toast } from "sonner";
 import { todayIn } from "@/lib/domain/dates";
 import { can, normalizePhone, type Permission } from "@/lib/domain/rules";
 import type {
+  Appointment,
   Customer,
   DiningTable,
   OpeningDay,
+  Professional,
   Reservation,
   Restaurant,
   Role,
+  Service,
   WorkspaceData,
   Zone,
 } from "@/lib/domain/types";
@@ -149,6 +152,9 @@ function buildActions(repo: PilotoRepository, set: SetData, get: () => Workspace
           reservations: d.reservations.map((r) =>
             r.customerId === id ? { ...r, customerId: "" } : r,
           ),
+          appointments: d.appointments.map((a) =>
+            a.customerId === id ? { ...a, customerId: "" } : a,
+          ),
         }));
       }),
     /** Finds a customer by phone, or creates one, and returns its id. */
@@ -190,6 +196,80 @@ function buildActions(repo: PilotoRepository, set: SetData, get: () => Workspace
       guarded(async () => {
         await repo.deleteReservation(id);
         set((d) => ({ ...d, reservations: d.reservations.filter((r) => r.id !== id) }));
+      }),
+    saveService: (input: Omit<Service, "id" | "restaurantId" | "sortOrder"> & { id?: string }) =>
+      guarded(async () => {
+        const existing = input.id ? get()?.services.find((x) => x.id === input.id) : undefined;
+        const service = await repo.saveService({
+          ...input,
+          id: input.id ?? newId(),
+          restaurantId: rid(),
+          sortOrder: existing?.sortOrder ?? get()?.services.length ?? 0,
+        });
+        set((d) => ({ ...d, services: replaceIn(d.services, service) }));
+        return service;
+      }),
+    deleteService: (id: string) =>
+      guarded(async () => {
+        await repo.deleteService(id);
+        set((d) => ({
+          ...d,
+          services: d.services.filter((x) => x.id !== id),
+          appointments: d.appointments.map((a) =>
+            a.serviceId === id ? { ...a, serviceId: "" } : a,
+          ),
+        }));
+      }),
+    saveProfessional: (
+      input: Omit<Professional, "id" | "restaurantId" | "sortOrder"> & { id?: string },
+    ) =>
+      guarded(async () => {
+        const existing = input.id ? get()?.professionals.find((x) => x.id === input.id) : undefined;
+        const professional = await repo.saveProfessional({
+          ...input,
+          id: input.id ?? newId(),
+          restaurantId: rid(),
+          sortOrder: existing?.sortOrder ?? get()?.professionals.length ?? 0,
+        });
+        set((d) => ({ ...d, professionals: replaceIn(d.professionals, professional) }));
+        return professional;
+      }),
+    deleteProfessional: (id: string) =>
+      guarded(async () => {
+        await repo.deleteProfessional(id);
+        set((d) => ({
+          ...d,
+          professionals: d.professionals.filter((x) => x.id !== id),
+          appointments: d.appointments.map((a) =>
+            a.professionalId === id ? { ...a, professionalId: "" } : a,
+          ),
+        }));
+      }),
+    saveAppointment: (
+      input: Omit<Appointment, "id" | "restaurantId" | "createdAt"> & { id?: string },
+    ) =>
+      guarded(async () => {
+        const existing = input.id ? get()?.appointments.find((a) => a.id === input.id) : undefined;
+        const appointment = await repo.saveAppointment({
+          ...input,
+          id: input.id ?? newId(),
+          restaurantId: rid(),
+          createdAt: existing?.createdAt ?? stamp(),
+        });
+        set((d) => ({ ...d, appointments: replaceIn(d.appointments, appointment) }));
+        return appointment;
+      }),
+    setAppointmentStatus: (id: string, status: Appointment["status"]) =>
+      guarded(async () => {
+        const a = get()?.appointments.find((x) => x.id === id);
+        if (!a) return;
+        const next = await repo.saveAppointment({ ...a, status });
+        set((d) => ({ ...d, appointments: replaceIn(d.appointments, next) }));
+      }),
+    deleteAppointment: (id: string) =>
+      guarded(async () => {
+        await repo.deleteAppointment(id);
+        set((d) => ({ ...d, appointments: d.appointments.filter((a) => a.id !== id) }));
       }),
     addMember: (email: string, role: Role) =>
       guarded(async () => {

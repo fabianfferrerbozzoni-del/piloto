@@ -2,9 +2,11 @@ import type { ReactNode } from "react";
 
 import { LogoMark, Wordmark } from "@/components/layout/logo";
 
-export function AuthLayout({ children }: { children: ReactNode }) {
+export function AuthLayout({ children, tema }: { children: ReactNode; tema?: string | undefined }) {
   return (
-    <div className="grid min-h-screen bg-background lg:grid-cols-[1fr_1.1fr]">
+    <div
+      className={`${tema ? `tema-${tema} ` : ""}grid min-h-screen bg-background lg:grid-cols-[1fr_1.1fr]`}
+    >
       <aside className="relative hidden overflow-hidden bg-sidebar p-10 text-sidebar-foreground lg:flex lg:flex-col lg:justify-between">
         <div className="flex items-center gap-3">
           <LogoMark className="text-sidebar-primary" />

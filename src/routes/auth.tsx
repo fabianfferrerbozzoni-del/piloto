@@ -9,15 +9,24 @@ import { Field } from "@/components/common/field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
-import { authErrorMessage, safeRedirect } from "@/lib/auth/memberships";
+import {
+  authErrorMessage,
+  readSignupNicho,
+  safeRedirect,
+  writeSignupNicho,
+} from "@/lib/auth/memberships";
+import { esNichoId, type NichoId } from "@/lib/niches";
 import { cn } from "@/lib/utils";
 
 type Mode = "entrar" | "registro" | "recuperar";
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (s: Record<string, unknown>): { redirect?: string; modo?: "registro" } => ({
+  validateSearch: (
+    s: Record<string, unknown>,
+  ): { redirect?: string; modo?: "registro"; nicho?: NichoId } => ({
     ...(typeof s["redirect"] === "string" ? { redirect: s["redirect"] } : {}),
     ...(s["modo"] === "registro" ? { modo: "registro" as const } : {}),
+    ...(esNichoId(s["nicho"]) ? { nicho: s["nicho"] } : {}),
   }),
   head: () => ({
     meta: [
@@ -40,7 +49,7 @@ const emailSchema = z.string().trim().email("Correo no válido").max(160);
 const passwordSchema = z.string().min(8, "Mínimo 8 caracteres").max(72);
 
 function AuthPage() {
-  const { redirect, modo } = Route.useSearch();
+  const { redirect, modo, nicho } = Route.useSearch();
   const navigate = useNavigate();
   // /auth?modo=registro (botón de la demo) abre directamente la pestaña "Crear cuenta".
   const [mode, setMode] = useState<Mode>(modo === "registro" ? "registro" : "entrar");
@@ -51,6 +60,11 @@ function AuthPage() {
   const [sent, setSent] = useState<null | "confirmar" | "recuperar">(null);
   const [busy, setBusy] = useState(false);
   const target = safeRedirect(redirect);
+  // El sector llega desde la demo (/auth?modo=registro&nicho=estetica) y se recuerda hasta crear el negocio.
+  useEffect(() => {
+    if (nicho) writeSignupNicho(nicho);
+  }, [nicho]);
+  const sector = nicho ?? (modo === "registro" ? readSignupNicho() : null);
 
   // Already signed in: go straight to the app.
   useEffect(() => {
@@ -133,12 +147,19 @@ function AuthPage() {
 
   const titles: Record<Mode, [string, string]> = {
     entrar: ["Bienvenido de nuevo", "Entra con tu correo y contraseña."],
-    registro: ["Crea tu cuenta", "Después podrás crear tu restaurante o unirte al de tu equipo."],
+    registro: [
+      "Crea tu cuenta",
+      sector === "estetica"
+        ? "Después podrás crear tu centro y empezar a llevar tu agenda de citas."
+        : sector === "otros"
+          ? "Después podrás crear tu negocio y empezar a llevar tu agenda de citas."
+          : "Después podrás crear tu restaurante o unirte al de tu equipo.",
+    ],
     recuperar: ["Recupera el acceso", "Te enviaremos un enlace para crear una nueva contraseña."],
   };
 
   return (
-    <AuthLayout>
+    <AuthLayout tema={sector ?? undefined}>
       {mode !== "recuperar" && (
         <div className="mb-8 inline-flex w-full rounded-lg border bg-card p-1">
           {(["entrar", "registro"] as const).map((m) => (
