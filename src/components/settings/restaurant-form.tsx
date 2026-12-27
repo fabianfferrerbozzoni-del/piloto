@@ -15,7 +15,7 @@ import {
 import { useWorkspace } from "@/lib/data/piloto-store";
 
 const schema = z.object({
-  name: z.string().trim().min(1, "Indica el nombre del restaurante").max(120),
+  name: z.string().trim().min(1, "Indica el nombre del negocio").max(120),
   address: z.string().trim().max(200),
   phone: z.union([
     z.literal(""),
@@ -60,13 +60,13 @@ export function RestaurantForm() {
     }
     setErrors({});
     await actions.updateRestaurant(parsed.data);
-    toast.success("Datos del restaurante guardados");
+    toast.success("Datos guardados");
   }
 
   return (
     <form onSubmit={submit} className="surface grid gap-6 p-6" noValidate>
       <div>
-        <h2 className="font-medium">Datos del restaurante</h2>
+        <h2 className="font-medium">Datos del negocio</h2>
         <p className="text-sm text-muted-foreground">
           Información básica de tu espacio de trabajo.
         </p>

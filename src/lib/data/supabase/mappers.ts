@@ -1,3 +1,4 @@
+import { esNichoId } from "@/lib/niches";
 import type { Database } from "@/integrations/supabase/types";
 import { toMinutes } from "@/lib/domain/rules";
 import type {
@@ -102,6 +103,11 @@ export function crossesMidnight(start: string, durationMin: number): boolean {
 
 // ---- Rows ↔ domain --------------------------------------------------------
 
+function nicheOf(r: RestaurantRow): Restaurant["niche"] {
+  const niche = (r as RestaurantRow & { niche?: unknown }).niche;
+  return esNichoId(niche) ? niche : "restaurantes";
+}
+
 export function restaurantFromRow(r: RestaurantRow): Restaurant {
   return {
     id: r.id,
@@ -109,6 +115,8 @@ export function restaurantFromRow(r: RestaurantRow): Restaurant {
     address: r.address ?? "",
     phone: r.phone ?? "",
     email: r.email ?? "",
+    // La columna `niche` llega con la migración de agenda; sin ella, todo es un restaurante.
+    niche: nicheOf(r),
     timezone: r.timezone,
     defaultDurationMin: r.default_duration_min,
     createdAt: r.created_at,
@@ -121,6 +129,7 @@ export function restaurantPatchToRow(p: Partial<Omit<Restaurant, "id" | "created
   if (p.address !== undefined) row.address = p.address || null;
   if (p.phone !== undefined) row.phone = p.phone || null;
   if (p.email !== undefined) row.email = p.email || null;
+  // `niche` no se edita desde la app: se fija al crear el negocio.
   if (p.timezone !== undefined) row.timezone = p.timezone;
   if (p.defaultDurationMin !== undefined) row.default_duration_min = p.defaultDurationMin;
   return row;
@@ -246,6 +255,8 @@ export function friendlyError(error: unknown): string {
   const e = (error ?? {}) as PgLikeError;
   switch (e.code) {
     case "23P01":
+      if (e.message?.includes("appointments_no_overlap"))
+        return "Esa persona ya tiene una cita en ese horario.";
       return "La mesa ya está reservada en ese horario.";
     case "23505":
       return e.message?.includes("zones_restaurant_id_name_key")

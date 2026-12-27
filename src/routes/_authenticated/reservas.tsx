@@ -36,6 +36,8 @@ interface ReservasSearch {
   fecha?: string;
 }
 
+import { RestaurantOnly } from "./-wrong-niche";
+
 export const Route = createFileRoute("/_authenticated/reservas")({
   validateSearch: (s: Record<string, unknown>): ReservasSearch => {
     const out: ReservasSearch = {};
@@ -62,7 +64,9 @@ export const Route = createFileRoute("/_authenticated/reservas")({
   }),
   component: () => (
     <WorkspaceGate>
-      <ReservasPage />
+      <RestaurantOnly>
+        <ReservasPage />
+      </RestaurantOnly>
     </WorkspaceGate>
   ),
 });

@@ -77,4 +77,62 @@ export const NICHOS: Record<NichoId, Nicho> = {
   },
 };
 
+export const esNichoId = (v: unknown): v is NichoId =>
+  v === "restaurantes" || v === "estetica" || v === "otros";
+
+/** Restaurantes trabajan con mesas; el resto con una agenda de citas. */
+export const usaAgenda = (id: NichoId): boolean => id !== "restaurantes";
+
+/** Textos del alta y del panel de cada tipo de negocio. */
+export const NEGOCIO: Record<
+  NichoId,
+  {
+    nombre: string; // "restaurante", "centro", "negocio"
+    nombreNuevo: string; // "Nuevo restaurante"
+    campoNombre: string;
+    crear: string;
+    bienvenida: string;
+    descripcionAlta: string;
+    serviciosSugeridos: { name: string; durationMin: number }[];
+  }
+> = {
+  restaurantes: {
+    nombre: "restaurante",
+    nombreNuevo: "Nuevo restaurante",
+    campoNombre: "Nombre del restaurante",
+    crear: "Crea tu restaurante",
+    bienvenida: "Un espacio propio para tu restaurante.",
+    descripcionAlta:
+      "Tus reservas, mesas y clientes quedan separados de cualquier otro restaurante.",
+    serviciosSugeridos: [],
+  },
+  estetica: {
+    nombre: "centro",
+    nombreNuevo: "Nuevo centro",
+    campoNombre: "Nombre del centro o salón",
+    crear: "Crea tu centro",
+    bienvenida: "Una agenda propia para tu centro.",
+    descripcionAlta: "Tus citas, servicios y clientes quedan separados de cualquier otro negocio.",
+    serviciosSugeridos: [
+      { name: "Corte de pelo", durationMin: 45 },
+      { name: "Manicura", durationMin: 45 },
+      { name: "Limpieza facial", durationMin: 60 },
+      { name: "Depilación", durationMin: 30 },
+      { name: "Masaje", durationMin: 60 },
+    ],
+  },
+  otros: {
+    nombre: "negocio",
+    nombreNuevo: "Nuevo negocio",
+    campoNombre: "Nombre del negocio",
+    crear: "Crea tu negocio",
+    bienvenida: "Una agenda propia para tu negocio.",
+    descripcionAlta: "Tus citas, servicios y clientes quedan separados de cualquier otro negocio.",
+    serviciosSugeridos: [
+      { name: "Consulta", durationMin: 30 },
+      { name: "Revisión", durationMin: 60 },
+    ],
+  },
+};
+
 export const NICHO_LISTA = Object.values(NICHOS);
