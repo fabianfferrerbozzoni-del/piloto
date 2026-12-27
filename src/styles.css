@@ -220,3 +220,20 @@
   letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
 }
+
+/* Colores de marca por sector (restaurantes usa el verde base). */
+.tema-restaurantes {
+  --primary: oklch(0.37 0.075 160);
+  --primary-foreground: oklch(0.985 0.01 110);
+  --primary-soft: oklch(0.94 0.03 155);
+}
+.tema-estetica {
+  --primary: oklch(0.52 0.14 5);
+  --primary-foreground: oklch(0.985 0.01 20);
+  --primary-soft: oklch(0.95 0.03 10);
+}
+.tema-otros {
+  --primary: oklch(0.4 0.1 255);
+  --primary-foreground: oklch(0.985 0.01 250);
+  --primary-soft: oklch(0.94 0.025 250);
+}

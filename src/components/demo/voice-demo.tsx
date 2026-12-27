@@ -1,22 +1,16 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, Loader2, Mic, PhoneOff, ShieldCheck, Sparkles } from "lucide-react";
+import { Mic, PhoneOff, ShieldCheck, Loader2, Sparkles, ArrowRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { NICHOS, type NichoId } from "@/lib/niches";
 import { LogoMark, Wordmark } from "@/components/layout/logo";
 import { Button } from "@/components/ui/button";
-import { CONTACT_EMAIL } from "@/lib/contact";
 import {
   AVISO_NAVEGADOR_INTEGRADO,
   esErrorDePermiso,
   esNavegadorIntegrado,
   mensajeParaPermiso,
 } from "@/lib/demo/mic-error";
-import { LISTA_NICHOS, opcionesDeLlamada, type Nicho } from "@/lib/niches/niches";
-
-function contactoNicho(nombre: string): string {
-  const asunto = `Quiero Atendia para mi negocio (${nombre})`;
-  return `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(asunto)}`;
-}
 
 // Clave PÚBLICA de Vapi (nunca la privada). Se define en .env.local / en el hosting.
 const VAPI_PUBLIC_KEY = import.meta.env["VITE_VAPI_PUBLIC_KEY"] as string | undefined;
@@ -47,7 +41,8 @@ type VapiClient = {
   removeAllListeners?: () => void;
 };
 
-export function NichoPage({ nicho }: { nicho: Nicho }) {
+export function VoiceDemo({ nicho: nichoId }: { nicho: NichoId }) {
+  const nicho = NICHOS[nichoId];
   const [fase, setFase] = useState<Fase>("inactivo");
   const [estado, setEstado] = useState("Listo para hablar");
   const [error, setError] = useState("");
@@ -130,7 +125,11 @@ export function NichoPage({ nicho }: { nicho: Nicho }) {
         });
         vapiRef.current = vapi;
       }
-      await vapiRef.current.start(VAPI_ASSISTANT_ID, opcionesDeLlamada(nicho));
+      await vapiRef.current.start(VAPI_ASSISTANT_ID, {
+        // El adaptador reenvía `nicho` a n8n, que elige el prompt del sector.
+        metadata: { nicho: nicho.id },
+        firstMessage: nicho.demo.saludo,
+      });
     } catch (e) {
       console.error("No se pudo iniciar Vapi:", describirError(e));
       setFase("inactivo");
@@ -156,10 +155,12 @@ export function NichoPage({ nicho }: { nicho: Nicho }) {
         ? "Escuchando"
         : "Listo";
 
-  const pasos = nicho.pasos;
+  const pasos = nicho.demo.pasos;
 
   return (
-    <div className="relative flex min-h-screen flex-col overflow-hidden bg-background text-foreground">
+    <div
+      className={`tema-${nicho.id} relative flex min-h-screen flex-col overflow-hidden bg-background text-foreground`}
+    >
       <div
         aria-hidden
         className="pointer-events-none absolute -right-40 -top-40 size-[30rem] rounded-full bg-primary-soft blur-3xl"
@@ -186,16 +187,12 @@ export function NichoPage({ nicho }: { nicho: Nicho }) {
           {/* Texto */}
           <div className="text-center md:text-left">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
-              <Sparkles className="size-3.5 text-primary" /> {nicho.etiqueta}
+              <Sparkles className="size-3.5 text-primary" /> Demo de voz
             </span>
             <h1 className="mt-5 font-display text-4xl leading-[1.05] sm:text-5xl lg:text-6xl">
-              {nicho.titular} <em className="text-primary">{nicho.titularEnfasis}</em>
+              {nicho.demo.titulo} <em className="text-primary">recepcionista.</em>
             </h1>
-            <p className="mt-4 text-base text-muted-foreground md:max-w-md">{nicho.descripcion}</p>
-            <p className="mt-3 text-sm font-medium md:max-w-md">
-              Pruébala ahora: llama como lo haría un cliente. Es una demostración y las citas son de
-              prueba.
-            </p>
+            <p className="mt-4 text-base text-muted-foreground md:max-w-md">{nicho.demo.intro}</p>
 
             <ol className="mx-auto mt-6 max-w-sm space-y-3 text-left md:mx-0">
               {pasos.map((t, i) => (
@@ -315,61 +312,23 @@ export function NichoPage({ nicho }: { nicho: Nicho }) {
 
             <div className="mt-5 rounded-2xl border border-border bg-card/80 p-5 text-center">
               <p className="font-display text-2xl">
-                {probada ? "¿Te ha gustado?" : "¿La quieres en tu negocio?"}
+                {probada ? "¿Te ha gustado?" : nicho.demo.preguntaCta}
               </p>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {nicho.id === "restaurantes"
-                  ? "Crea tu cuenta, da de alta tu restaurante y empieza a gestionar tus reservas."
-                  : "Escríbenos y la dejamos lista para tu negocio."}
-              </p>
+              <p className="mt-1 text-sm text-muted-foreground">{nicho.demo.textoCta}</p>
               <Button
                 asChild
                 size="lg"
                 className="mt-4 w-full"
                 variant={probada ? "default" : "outline"}
               >
-                {nicho.id === "restaurantes" ? (
-                  <Link to="/auth" search={{ modo: "registro" }}>
-                    {nicho.ctaRegistro} <ArrowRight />
-                  </Link>
-                ) : (
-                  <a href={contactoNicho(nicho.nombre)}>
-                    {nicho.ctaRegistro} <ArrowRight />
-                  </a>
-                )}
+                <Link to="/auth" search={{ modo: "registro" }}>
+                  {nicho.demo.botonCta} <ArrowRight />
+                </Link>
               </Button>
             </div>
           </div>
         </div>
       </main>
-
-      <section className="relative z-10 border-t border-border bg-card">
-        <div className="mx-auto max-w-5xl px-5 py-14">
-          <h2 className="font-display text-3xl sm:text-4xl">Qué te aporta</h2>
-          <div className="mt-8 grid gap-5 sm:grid-cols-3">
-            {nicho.beneficios.map((b) => (
-              <div key={b.titulo} className="rounded-2xl border border-border bg-background p-6">
-                <h3 className="font-medium">{b.titulo}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{b.texto}</p>
-              </div>
-            ))}
-          </div>
-          <div className="mt-12 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
-            <Link to="/" className="inline-flex items-center gap-1.5 hover:text-foreground">
-              <ArrowLeft className="size-4" /> Elegir otro sector
-            </Link>
-            {LISTA_NICHOS.filter((n) => n.id !== nicho.id).map((n) => (
-              <Link
-                key={n.id}
-                to={n.path}
-                className="rounded-full border border-border bg-background px-3 py-1 hover:text-foreground"
-              >
-                {n.nombre}
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
     </div>
   );
 }

@@ -1,19 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { NichoPage } from "@/components/niches/nicho-page";
-import { NICHOS } from "@/lib/niches/niches";
-
-const nicho = NICHOS["otros"];
+import { VoiceDemo } from "@/components/demo/voice-demo";
 
 export const Route = createFileRoute("/otros")({
   head: () => ({
     meta: [
-      { title: nicho.titulo },
-      { name: "description", content: nicho.metaDescripcion },
-      { property: "og:title", content: nicho.titulo },
-      { property: "og:description", content: nicho.metaDescripcion },
+      { title: "Recepcionista con IA para tu negocio — Atendia" },
+      {
+        name: "description",
+        content:
+          "Prueba la recepcionista de voz de Atendia para veterinarios, fisios, mecánicos y más.",
+      },
+      { property: "og:title", content: "Recepcionista con IA para tu negocio — Atendia" },
       { property: "og:type", content: "website" },
     ],
   }),
-  component: () => <NichoPage nicho={nicho} />,
+  component: () => <VoiceDemo nicho="otros" />,
 });
