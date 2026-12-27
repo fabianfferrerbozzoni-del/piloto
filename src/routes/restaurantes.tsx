@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { VoiceDemo } from "@/components/demo/voice-demo";
+import { NichoLanding } from "@/components/landing/nicho-landing";
 
 export const Route = createFileRoute("/restaurantes")({
   head: () => ({
@@ -14,5 +14,5 @@ export const Route = createFileRoute("/restaurantes")({
       { property: "og:type", content: "website" },
     ],
   }),
-  component: () => <VoiceDemo nicho="restaurantes" />,
+  component: () => <NichoLanding nicho="restaurantes" />,
 });
