@@ -7,22 +7,32 @@ import {
   Users,
   ArrowRight,
   Clock,
+  PawPrint,
+  Scissors,
   Sparkles,
+  UtensilsCrossed,
 } from "lucide-react";
 
 import { LogoMark, Wordmark } from "@/components/layout/logo";
 import { Button } from "@/components/ui/button";
+import { LISTA_NICHOS, type NichoIcono } from "@/lib/niches/niches";
+
+const ICONOS_NICHO: Record<NichoIcono, typeof UtensilsCrossed> = {
+  restaurantes: UtensilsCrossed,
+  estetica: Scissors,
+  otros: PawPrint,
+};
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Atendia — Reservas para restaurantes con recepcionista de IA" },
+      { title: "Atendia — Recepcionista de IA para tu negocio" },
       {
         name: "description",
         content:
-          "Atendia atiende las llamadas de tu restaurante, toma las reservas por ti y las ordena en un panel sencillo de mesas y clientes.",
+          "Atendia atiende las llamadas de tu restaurante, centro de estética, clínica o taller y gestiona las reservas y citas por ti.",
       },
-      { property: "og:title", content: "Atendia — Reservas para restaurantes" },
+      { property: "og:title", content: "Atendia — Recepcionista de IA para tu negocio" },
       {
         property: "og:description",
         content: "Una recepcionista de IA que nunca deja una llamada sin contestar.",
@@ -85,6 +95,9 @@ function Landing() {
             <Wordmark />
           </Link>
           <nav className="hidden items-center gap-7 text-sm text-muted-foreground md:flex">
+            <a href="#sectores" className="hover:text-foreground">
+              Sectores
+            </a>
             <a href="#servicio" className="hover:text-foreground">
               Servicio
             </a>
@@ -121,7 +134,7 @@ function Landing() {
           <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 md:py-28 lg:grid-cols-[1.15fr_1fr]">
             <div>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
-                <Sparkles className="size-3.5 text-primary" /> Para restaurantes
+                <Sparkles className="size-3.5 text-primary" /> Para negocios con reservas y citas
               </span>
               <h1 className="mt-6 font-display text-5xl leading-[1.03] sm:text-6xl lg:text-7xl">
                 Que ninguna llamada
@@ -130,13 +143,13 @@ function Landing() {
               </h1>
               <p className="mt-6 max-w-xl text-lg text-muted-foreground">
                 Atendia es una recepcionista de IA que atiende a tus clientes, toma las reservas y
-                las organiza en un panel simple. Tú te dedicas al servicio.
+                citas y las organiza en un panel simple. Tú te dedicas a tu negocio.
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <Button asChild size="lg" className="h-12 px-7 text-base">
-                  <Link to="/demo">
-                    <PhoneCall /> Hablar con el bot
-                  </Link>
+                  <a href="#sectores">
+                    <PhoneCall /> Probar la demo de voz
+                  </a>
                 </Button>
                 <Button asChild variant="outline" size="lg" className="h-12 px-7 text-base">
                   <Link to="/auth" search={{ modo: "registro" }}>
@@ -145,7 +158,7 @@ function Landing() {
                 </Button>
               </div>
               <p className="mt-4 text-sm text-muted-foreground">
-                Prueba la demo de voz: es como llamar a un restaurante de verdad.
+                Elige tu sector y habla con el asistente: es como llamar a tu negocio de verdad.
               </p>
             </div>
 
@@ -179,6 +192,43 @@ function Landing() {
               <p className="mt-3 text-center text-xs text-muted-foreground">
                 Ejemplo ilustrativo de una conversación
               </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Sectores */}
+        <section id="sectores" className="scroll-mt-20 border-t border-border">
+          <div className="mx-auto max-w-6xl px-5 py-20">
+            <p className="text-sm font-medium text-primary">Elige tu sector</p>
+            <h2 className="mt-2 max-w-2xl font-display text-4xl sm:text-5xl">
+              ¿Qué tipo de negocio tienes?
+            </h2>
+            <p className="mt-4 max-w-xl text-muted-foreground">
+              Cada sector tiene su asistente y su demo de voz. Entra y habla con él.
+            </p>
+            <div className="mt-10 grid gap-5 md:grid-cols-3">
+              {LISTA_NICHOS.map((n) => {
+                const Icon = ICONOS_NICHO[n.icono];
+                return (
+                  <Link
+                    key={n.id}
+                    to={n.path}
+                    className="group flex aspect-square flex-col justify-between rounded-3xl border border-border bg-card p-7 shadow-sm transition hover:-translate-y-1 hover:border-primary hover:shadow-float focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+                  >
+                    <span className="inline-flex size-14 items-center justify-center rounded-2xl bg-primary-soft text-primary">
+                      <Icon className="size-7" />
+                    </span>
+                    <div>
+                      <h3 className="font-display text-3xl">{n.nombre}</h3>
+                      <p className="mt-2 text-sm text-muted-foreground">{n.resumen}</p>
+                      <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-primary">
+                        Probar la demo{" "}
+                        <ArrowRight className="size-4 transition group-hover:translate-x-1" />
+                      </span>
+                    </div>
+                  </Link>
+                );
+              })}
             </div>
           </div>
         </section>
@@ -253,9 +303,9 @@ function Landing() {
             </p>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
               <Button asChild size="lg" className="h-12 px-7 text-base">
-                <Link to="/demo">
+                <a href="#sectores">
                   <PhoneCall /> Hablar con el bot
-                </Link>
+                </a>
               </Button>
               <Button asChild variant="outline" size="lg" className="h-12 px-7 text-base">
                 <Link to="/auth" search={{ modo: "registro" }}>
@@ -280,7 +330,7 @@ function Landing() {
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-5 py-8 text-sm text-muted-foreground sm:flex-row">
           <div className="flex items-center gap-2">
             <LogoMark className="size-6" />
-            <span>Atendia · Gestión para restaurantes</span>
+            <span>Atendia · Recepcionista de IA para tu negocio</span>
           </div>
           <Link to="/auth" className="hover:text-foreground">
             Acceso restaurantes
