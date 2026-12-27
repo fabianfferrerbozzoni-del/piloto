@@ -13,7 +13,10 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as DemoRouteImport } from './routes/demo'
+import { Route as EsteticaRouteImport } from './routes/estetica'
+import { Route as OtrosRouteImport } from './routes/otros'
 import { Route as RestablecerRouteImport } from './routes/restablecer'
+import { Route as RestaurantesRouteImport } from './routes/restaurantes'
 import { Route as AuthenticatedConfiguracionRouteImport } from './routes/_authenticated/configuracion'
 import { Route as AuthenticatedMesasRouteImport } from './routes/_authenticated/mesas'
 import { Route as AuthenticatedPanelRouteImport } from './routes/_authenticated/panel'
@@ -40,9 +43,24 @@ const DemoRoute = DemoRouteImport.update({
   path: '/demo',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EsteticaRoute = EsteticaRouteImport.update({
+  id: '/estetica',
+  path: '/estetica',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OtrosRoute = OtrosRouteImport.update({
+  id: '/otros',
+  path: '/otros',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RestablecerRoute = RestablecerRouteImport.update({
   id: '/restablecer',
   path: '/restablecer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RestaurantesRoute = RestaurantesRouteImport.update({
+  id: '/restaurantes',
+  path: '/restaurantes',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedConfiguracionRoute =
@@ -83,7 +101,10 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/demo': typeof DemoRoute
+  '/estetica': typeof EsteticaRoute
+  '/otros': typeof OtrosRoute
   '/restablecer': typeof RestablecerRoute
+  '/restaurantes': typeof RestaurantesRoute
   '/configuracion': typeof AuthenticatedConfiguracionRoute
   '/mesas': typeof AuthenticatedMesasRoute
   '/panel': typeof AuthenticatedPanelRoute
@@ -95,7 +116,10 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/demo': typeof DemoRoute
+  '/estetica': typeof EsteticaRoute
+  '/otros': typeof OtrosRoute
   '/restablecer': typeof RestablecerRoute
+  '/restaurantes': typeof RestaurantesRoute
   '/configuracion': typeof AuthenticatedConfiguracionRoute
   '/mesas': typeof AuthenticatedMesasRoute
   '/panel': typeof AuthenticatedPanelRoute
@@ -109,7 +133,10 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/demo': typeof DemoRoute
+  '/estetica': typeof EsteticaRoute
+  '/otros': typeof OtrosRoute
   '/restablecer': typeof RestablecerRoute
+  '/restaurantes': typeof RestaurantesRoute
   '/_authenticated/configuracion': typeof AuthenticatedConfiguracionRoute
   '/_authenticated/mesas': typeof AuthenticatedMesasRoute
   '/_authenticated/panel': typeof AuthenticatedPanelRoute
@@ -123,7 +150,10 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/demo'
+    | '/estetica'
+    | '/otros'
     | '/restablecer'
+    | '/restaurantes'
     | '/configuracion'
     | '/mesas'
     | '/panel'
@@ -135,7 +165,10 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/demo'
+    | '/estetica'
+    | '/otros'
     | '/restablecer'
+    | '/restaurantes'
     | '/configuracion'
     | '/mesas'
     | '/panel'
@@ -148,7 +181,10 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/demo'
+    | '/estetica'
+    | '/otros'
     | '/restablecer'
+    | '/restaurantes'
     | '/_authenticated/configuracion'
     | '/_authenticated/mesas'
     | '/_authenticated/panel'
@@ -162,7 +198,10 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   DemoRoute: typeof DemoRoute
+  EsteticaRoute: typeof EsteticaRoute
+  OtrosRoute: typeof OtrosRoute
   RestablecerRoute: typeof RestablecerRoute
+  RestaurantesRoute: typeof RestaurantesRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -195,11 +234,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DemoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/estetica': {
+      id: '/estetica'
+      path: '/estetica'
+      fullPath: '/estetica'
+      preLoaderRoute: typeof EsteticaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/otros': {
+      id: '/otros'
+      path: '/otros'
+      fullPath: '/otros'
+      preLoaderRoute: typeof OtrosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/restablecer': {
       id: '/restablecer'
       path: '/restablecer'
       fullPath: '/restablecer'
       preLoaderRoute: typeof RestablecerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/restaurantes': {
+      id: '/restaurantes'
+      path: '/restaurantes'
+      fullPath: '/restaurantes'
+      preLoaderRoute: typeof RestaurantesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/configuracion': {
@@ -273,7 +333,10 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   DemoRoute: DemoRoute,
+  EsteticaRoute: EsteticaRoute,
+  OtrosRoute: OtrosRoute,
   RestablecerRoute: RestablecerRoute,
+  RestaurantesRoute: RestaurantesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
