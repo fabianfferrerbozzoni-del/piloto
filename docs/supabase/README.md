@@ -23,11 +23,9 @@ Antes de un despliegue independiente, exporta el esquema del proyecto existente 
 
 Las claves `service_role` solo pueden residir en entornos de servidor o en herramientas locales seguras, nunca en variables `VITE_*`, el HTML o el bundle del navegador.
 
-## Agenda de citas (estética y otros) — borrador
+## Agenda de citas (estética y otros)
 
-`supabase/migrations/drafts/20261227120000_piloto_agenda_nichos.sql` (no aplicado) añade `restaurants.niche`
+`supabase/migrations/20261227231901_piloto_agenda_nichos.sql` (aplicada en producción) añade `restaurants.niche`
 (`restaurantes` | `estetica` | `otros`), las tablas `services`, `professionals` y `appointments`
 (con RLS igual que `reservations`, trigger de mismo negocio y exclusión de solapes por profesional) y la
-función `create_business(_name, _niche, …)`. La app funciona sin aplicarlo: sin la columna `niche`
-todo negocio se trata como restaurante. Tras aplicarlo, regenerar `src/integrations/supabase/types.ts`
-y quitar el cliente sin tipos de `src/lib/data/supabase/agenda.ts`.
+función `create_business(_name, _niche, …)`. Los restaurantes existentes quedaron con `niche = 'restaurantes'`.

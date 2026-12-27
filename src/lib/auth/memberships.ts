@@ -1,5 +1,4 @@
 import { queryOptions } from "@tanstack/react-query";
-import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { supabase } from "@/integrations/supabase/client";
 import { roleFromDb } from "@/lib/data/supabase/mappers";
@@ -37,16 +36,12 @@ export const membershipsQuery = (userId: string) =>
   });
 
 /**
- * Nicho de cada negocio. Va en una consulta aparte y tolerante: si la migración de agenda
- * aún no está aplicada (no existe la columna), todos los negocios son restaurantes.
+ * Nicho de cada negocio, en una consulta aparte y tolerante: si falla, se tratan como restaurantes.
  */
 async function nichesOf(ids: string[]): Promise<Map<string, NichoId>> {
   const out = new Map<string, NichoId>();
   if (ids.length === 0) return out;
-  const { data, error } = await (supabase as unknown as SupabaseClient)
-    .from("restaurants")
-    .select("id, niche")
-    .in("id", ids);
+  const { data, error } = await supabase.from("restaurants").select("id, niche").in("id", ids);
   if (error || !data) return out;
   for (const r of data as { id: string; niche: unknown }[]) {
     if (esNichoId(r.niche)) out.set(r.id, r.niche);

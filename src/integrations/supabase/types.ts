@@ -8,6 +8,80 @@ export type Database = {
   };
   public: {
     Tables: {
+      appointments: {
+        Row: {
+          appointment_date: string;
+          created_at: string;
+          customer_id: string | null;
+          end_time: string;
+          id: string;
+          notes: string | null;
+          professional_id: string | null;
+          restaurant_id: string;
+          service_id: string | null;
+          source: string;
+          start_time: string;
+          status: string;
+        };
+        Insert: {
+          appointment_date: string;
+          created_at?: string;
+          customer_id?: string | null;
+          end_time: string;
+          id?: string;
+          notes?: string | null;
+          professional_id?: string | null;
+          restaurant_id: string;
+          service_id?: string | null;
+          source?: string;
+          start_time: string;
+          status?: string;
+        };
+        Update: {
+          appointment_date?: string;
+          created_at?: string;
+          customer_id?: string | null;
+          end_time?: string;
+          id?: string;
+          notes?: string | null;
+          professional_id?: string | null;
+          restaurant_id?: string;
+          service_id?: string | null;
+          source?: string;
+          start_time?: string;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "appointments_customer_id_fkey";
+            columns: ["customer_id"];
+            isOneToOne: false;
+            referencedRelation: "customers";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "appointments_professional_id_fkey";
+            columns: ["professional_id"];
+            isOneToOne: false;
+            referencedRelation: "professionals";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "appointments_restaurant_id_fkey";
+            columns: ["restaurant_id"];
+            isOneToOne: false;
+            referencedRelation: "restaurants";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "appointments_service_id_fkey";
+            columns: ["service_id"];
+            isOneToOne: false;
+            referencedRelation: "services";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       customers: {
         Row: {
           created_at: string;
@@ -77,6 +151,41 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "opening_hours_restaurant_id_fkey";
+            columns: ["restaurant_id"];
+            isOneToOne: false;
+            referencedRelation: "restaurants";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      professionals: {
+        Row: {
+          active: boolean;
+          created_at: string;
+          id: string;
+          name: string;
+          restaurant_id: string;
+          sort_order: number;
+        };
+        Insert: {
+          active?: boolean;
+          created_at?: string;
+          id?: string;
+          name: string;
+          restaurant_id: string;
+          sort_order?: number;
+        };
+        Update: {
+          active?: boolean;
+          created_at?: string;
+          id?: string;
+          name?: string;
+          restaurant_id?: string;
+          sort_order?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "professionals_restaurant_id_fkey";
             columns: ["restaurant_id"];
             isOneToOne: false;
             referencedRelation: "restaurants";
@@ -239,6 +348,7 @@ export type Database = {
           email: string | null;
           id: string;
           name: string;
+          niche: string;
           phone: string | null;
           timezone: string;
         };
@@ -249,6 +359,7 @@ export type Database = {
           email?: string | null;
           id?: string;
           name: string;
+          niche?: string;
           phone?: string | null;
           timezone?: string;
         };
@@ -259,10 +370,52 @@ export type Database = {
           email?: string | null;
           id?: string;
           name?: string;
+          niche?: string;
           phone?: string | null;
           timezone?: string;
         };
         Relationships: [];
+      };
+      services: {
+        Row: {
+          active: boolean;
+          created_at: string;
+          duration_min: number;
+          id: string;
+          name: string;
+          price_cents: number | null;
+          restaurant_id: string;
+          sort_order: number;
+        };
+        Insert: {
+          active?: boolean;
+          created_at?: string;
+          duration_min?: number;
+          id?: string;
+          name: string;
+          price_cents?: number | null;
+          restaurant_id: string;
+          sort_order?: number;
+        };
+        Update: {
+          active?: boolean;
+          created_at?: string;
+          duration_min?: number;
+          id?: string;
+          name?: string;
+          price_cents?: number | null;
+          restaurant_id?: string;
+          sort_order?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "services_restaurant_id_fkey";
+            columns: ["restaurant_id"];
+            isOneToOne: false;
+            referencedRelation: "restaurants";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       tables: {
         Row: {
@@ -351,6 +504,17 @@ export type Database = {
     Functions: {
       add_member_by_email: {
         Args: { _email: string; _restaurant: string; _role?: string };
+        Returns: string;
+      };
+      create_business: {
+        Args: {
+          _address?: string;
+          _email?: string;
+          _name: string;
+          _niche?: string;
+          _phone?: string;
+          _timezone?: string;
+        };
         Returns: string;
       };
       create_restaurant: {
