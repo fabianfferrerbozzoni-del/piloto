@@ -47,7 +47,8 @@ Deno.serve(async (req) => {
       body: JSON.stringify({ call_id: callId, from, nicho, text: ultimo.content }),
     });
     if (r.ok) texto = (await r.json()).text || texto;
-  } catch (_) { /* respuesta de cortesía */ }
+    else console.error("n8n respondió", r.status, (await r.text()).slice(0, 300));
+  } catch (e) { console.error("fallo al llamar a n8n:", String(e)); /* respuesta de cortesía */ }
   const base = { id: "chatcmpl-" + crypto.randomUUID(), object: "chat.completion.chunk", created: Math.floor(Date.now() / 1000), model: "piloto-voz" };
   const enc = new TextEncoder();
   const stream = new ReadableStream({

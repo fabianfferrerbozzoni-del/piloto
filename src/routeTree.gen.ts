@@ -23,6 +23,7 @@ import { Route as AuthenticatedMesasRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedPanelRouteImport } from './routes/_authenticated/panel'
 import { Route as AuthenticatedReservasRouteImport } from './routes/_authenticated/reservas'
 import { Route as AuthenticatedServiciosRouteImport } from './routes/_authenticated/servicios'
+import { Route as ProbarNichoRouteImport } from './routes/probar.$nicho'
 import { Route as AuthenticatedClientesIndexRouteImport } from './routes/_authenticated/clientes.index'
 import { Route as AuthenticatedClientesClienteIdRouteImport } from './routes/_authenticated/clientes.$clienteId'
 
@@ -96,6 +97,11 @@ const AuthenticatedServiciosRoute = AuthenticatedServiciosRouteImport.update({
   path: '/servicios',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ProbarNichoRoute = ProbarNichoRouteImport.update({
+  id: '/probar/$nicho',
+  path: '/probar/$nicho',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedClientesIndexRoute =
   AuthenticatedClientesIndexRouteImport.update({
     id: '/clientes/',
@@ -123,6 +129,7 @@ export interface FileRoutesByFullPath {
   '/panel': typeof AuthenticatedPanelRoute
   '/reservas': typeof AuthenticatedReservasRoute
   '/servicios': typeof AuthenticatedServiciosRoute
+  '/probar/$nicho': typeof ProbarNichoRoute
   '/clientes/$clienteId': typeof AuthenticatedClientesClienteIdRoute
   '/clientes/': typeof AuthenticatedClientesIndexRoute
 }
@@ -140,6 +147,7 @@ export interface FileRoutesByTo {
   '/panel': typeof AuthenticatedPanelRoute
   '/reservas': typeof AuthenticatedReservasRoute
   '/servicios': typeof AuthenticatedServiciosRoute
+  '/probar/$nicho': typeof ProbarNichoRoute
   '/clientes/$clienteId': typeof AuthenticatedClientesClienteIdRoute
   '/clientes': typeof AuthenticatedClientesIndexRoute
 }
@@ -159,6 +167,7 @@ export interface FileRoutesById {
   '/_authenticated/panel': typeof AuthenticatedPanelRoute
   '/_authenticated/reservas': typeof AuthenticatedReservasRoute
   '/_authenticated/servicios': typeof AuthenticatedServiciosRoute
+  '/probar/$nicho': typeof ProbarNichoRoute
   '/_authenticated/clientes/$clienteId': typeof AuthenticatedClientesClienteIdRoute
   '/_authenticated/clientes/': typeof AuthenticatedClientesIndexRoute
 }
@@ -178,6 +187,7 @@ export interface FileRouteTypes {
     | '/panel'
     | '/reservas'
     | '/servicios'
+    | '/probar/$nicho'
     | '/clientes/$clienteId'
     | '/clientes/'
   fileRoutesByTo: FileRoutesByTo
@@ -195,6 +205,7 @@ export interface FileRouteTypes {
     | '/panel'
     | '/reservas'
     | '/servicios'
+    | '/probar/$nicho'
     | '/clientes/$clienteId'
     | '/clientes'
   id:
@@ -213,6 +224,7 @@ export interface FileRouteTypes {
     | '/_authenticated/panel'
     | '/_authenticated/reservas'
     | '/_authenticated/servicios'
+    | '/probar/$nicho'
     | '/_authenticated/clientes/$clienteId'
     | '/_authenticated/clientes/'
   fileRoutesById: FileRoutesById
@@ -226,6 +238,7 @@ export interface RootRouteChildren {
   OtrosRoute: typeof OtrosRoute
   RestablecerRoute: typeof RestablecerRoute
   RestaurantesRoute: typeof RestaurantesRoute
+  ProbarNichoRoute: typeof ProbarNichoRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -328,6 +341,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedServiciosRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/probar/$nicho': {
+      id: '/probar/$nicho'
+      path: '/probar/$nicho'
+      fullPath: '/probar/$nicho'
+      preLoaderRoute: typeof ProbarNichoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/clientes/': {
       id: '/_authenticated/clientes/'
       path: '/clientes'
@@ -379,6 +399,7 @@ const rootRouteChildren: RootRouteChildren = {
   OtrosRoute: OtrosRoute,
   RestablecerRoute: RestablecerRoute,
   RestaurantesRoute: RestaurantesRoute,
+  ProbarNichoRoute: ProbarNichoRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
